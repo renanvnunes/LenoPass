@@ -16,6 +16,8 @@ public sealed class VaultSession : IDisposable
     private MasterKeys _keys;
     private KdfParams _kdf;
     private long _revision;
+    // Um salvamento por vez: o preenchimento de ícones em segundo plano e o usuário usam a mesma revisão
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
 
     public VaultData Data { get; private set; } = new();
     public string Email { get; }
@@ -100,8 +102,16 @@ public sealed class VaultSession : IDisposable
     /// <exception cref="ApiException">Com <see cref="ApiErrors.Conflict"/>: outro aparelho salvou antes; recarregue.</exception>
     public async Task SaveAsync()
     {
-        var result = await _api.PutVaultAsync(new VaultUpdateRequest(_revision, SealVault(_keys)));
-        _revision = result.Revision;
+        await _saveLock.WaitAsync();
+        try
+        {
+            var result = await _api.PutVaultAsync(new VaultUpdateRequest(_revision, SealVault(_keys)));
+            _revision = result.Revision;
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
     }
 
     private string SealVault(MasterKeys keys) =>

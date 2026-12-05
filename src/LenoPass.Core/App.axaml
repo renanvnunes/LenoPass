@@ -433,6 +433,16 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
 
+        <!-- Ícone do site no lugar da inicial: fundo claro para ícones escuros aparecerem no tema escuro -->
+        <Style Selector="Border.icon-tile">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="7" />
+            <Setter Property="Background" Value="#F4F4F6" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+
         <!-- Item da lista de entradas -->
         <Style Selector="ListBox.entries">
             <Setter Property="Background" Value="Transparent" />
@@ -442,11 +452,21 @@
             <Setter Property="Margin" Value="0,0,0,2" />
             <Setter Property="CornerRadius" Value="10" />
         </Style>
+        <!-- Hover discreto e instantâneo: com fade, o item anterior ficava aceso e deixava rastro ao correr o mouse -->
+        <Style Selector="ListBox.entries ListBoxItem:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="ListBox.entries ListBoxItem:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="ListBox.entries ListBoxItem:selected /template/ ContentPresenter, ListBox.entries ListBoxItem:selected:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentWeakBrush}" />
+        </Style>
 
         <!-- ───────── Movimento ───────── -->
 
         <!-- Hover: fundo e cor dos botões e itens de lista mudam suavemente -->
-        <Style Selector="Button /template/ ContentPresenter, ToggleButton /template/ ContentPresenter, ListBoxItem /template/ ContentPresenter">
+        <Style Selector="Button /template/ ContentPresenter, ToggleButton /template/ ContentPresenter">
             <Setter Property="Transitions">
                 <Transitions>
                     <BrushTransition Property="Background" Duration="0:0:0.15" Easing="CubicEaseOut" />

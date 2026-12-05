@@ -71,9 +71,14 @@
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="models:VaultEntry">
                 <Grid ColumnDefinitions="Auto,*">
-                  <Border Classes="avatar">
-                    <TextBlock Text="{Binding Initial}" />
-                  </Border>
+                  <Panel>
+                    <Border Classes="avatar">
+                      <TextBlock Text="{Binding Initial}" />
+                    </Border>
+                    <Border Classes="icon-tile" IsVisible="{Binding IconImage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <Image Source="{Binding IconImage}" />
+                    </Border>
+                  </Panel>
                   <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="{Binding DisplayTitle}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{Binding Username}" Classes="muted" TextTrimming="CharacterEllipsis"
@@ -125,9 +130,14 @@
                           ToolTip.Tip="Voltar" Click="OnBack">
                     <views:Icon Data="{StaticResource IconArrowLeft}" />
                   </Button>
-                  <Border Grid.Column="1" Classes="avatar" Width="44" Height="44" CornerRadius="12">
-                    <TextBlock Name="EditorInitial" FontSize="18" />
-                  </Border>
+                  <Panel Grid.Column="1">
+                    <Border Classes="avatar" Width="44" Height="44" CornerRadius="12">
+                      <TextBlock Name="EditorInitial" FontSize="18" />
+                    </Border>
+                    <Border Name="EditorIconTile" Classes="icon-tile" Width="44" Height="44" CornerRadius="12" Padding="9" IsVisible="False">
+                      <Image Name="EditorIcon" />
+                    </Border>
+                  </Panel>
                   <TextBox Grid.Column="2" Name="TitleBox" Classes="bare" PlaceholderText="Título"
                            FontSize="18" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
                 </Grid>

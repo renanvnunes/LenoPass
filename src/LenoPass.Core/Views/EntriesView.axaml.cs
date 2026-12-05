@@ -22,6 +22,12 @@ public partial class EntriesView : UserControl
     private VaultEntry? _editing;
     private bool _narrow;
 
+    // Ícones dos sites, buscados em segundo plano enquanto o cofre está aberto
+    private static readonly TimeSpan IconRetry = TimeSpan.FromDays(30);
+    private const int IconParallelism = 4;
+    private readonly CancellationTokenSource _iconsCts = new();
+    private bool _fillingIcons, _fillIconsAgain;
+
     public event Action? SessionExpired;
 
     public EntriesView(VaultSession session)
@@ -38,6 +44,8 @@ public partial class EntriesView : UserControl
                 if (!string.IsNullOrWhiteSpace(box.Text)) box.Classes.Remove("invalid");
             };
         SizeChanged += (_, e) => SetNarrow(e.NewSize.Width < NarrowWidth);
+        AttachedToVisualTree += (_, _) => FillIcons();
+        DetachedFromVisualTree += (_, _) => _iconsCts.Cancel(); // bloqueou: para de buscar
         RefreshList();
     }
 
@@ -143,6 +151,7 @@ public partial class EntriesView : UserControl
         PasswordBox.Text = entry.Password;
         UrlBox.Text = entry.Url;
         NotesBox.Text = entry.Notes;
+        ShowEditorIcon();
         RevealButton.IsChecked = false;
         SetStatus("");
         UsernameBox.Classes.Remove("invalid");
@@ -187,6 +196,7 @@ public partial class EntriesView : UserControl
             SetStatus("Salvo");
             DeleteButton.IsVisible = true;
             RefreshList();
+            FillIcons(); // site novo ou trocado: busca o ícone
         }
     }
 
@@ -300,5 +310,86 @@ public partial class EntriesView : UserControl
     {
         if (await SecureClipboard.CopyAsync(this, PasswordBox.Text, sensitive: true))
             SetStatus($"Senha copiada (some em {SecureClipboard.ClearAfter.TotalSeconds:0} s)");
+    }
+
+    // ───────────── Ícones ─────────────
+
+    private void ShowEditorIcon()
+    {
+        var image = _editing?.IconImage;
+        EditorIcon.Source = image;
+        EditorIconTile.IsVisible = image is not null;
+    }
+
+    private static bool NeedsIcon(VaultEntry entry)
+    {
+        var host = FaviconService.HostOf(entry.Url);
+        if (host is null) return false;
+        if (entry.IconHost != host) return true; // nunca buscou ou o site mudou
+        return entry.Icon is null && (entry.IconChecked is null || DateTimeOffset.UtcNow - entry.IconChecked > IconRetry);
+    }
+
+    /// <summary>
+    /// Busca os ícones que faltam (um por site, alguns em paralelo) e salva o cofre uma vez no fim.
+    /// Falhas são silenciosas: sem rede ou com conflito, tenta de novo no próximo desbloqueio.
+    /// </summary>
+    private async void FillIcons()
+    {
+        if (_fillingIcons)
+        {
+            _fillIconsAgain = true;
+            return;
+        }
+        _fillingIcons = true;
+        var ct = _iconsCts.Token;
+        try
+        {
+            do
+            {
+                _fillIconsAgain = false;
+                var sites = _session.Data.Entries.Where(NeedsIcon).GroupBy(e => FaviconService.HostOf(e.Url)!).ToList();
+                if (sites.Count == 0) break;
+
+                using var gate = new SemaphoreSlim(IconParallelism);
+                await Task.WhenAll(sites.Select(async site =>
+                {
+                    await gate.WaitAsync(ct);
+                    string? icon;
+                    try
+                    {
+                        icon = await Task.Run(() => FaviconService.FetchAsync(site.Key, ct), ct);
+                    }
+                    catch (Exception e) when (e is not OperationCanceledException)
+                    {
+                        icon = null;
+                    }
+                    finally
+                    {
+                        gate.Release();
+                    }
+
+                    // De volta na thread da interface
+                    foreach (var entry in site)
+                    {
+                        if (FaviconService.HostOf(entry.Url) != site.Key) continue; // trocou de site no meio
+                        if (icon is not null || entry.IconHost != site.Key) entry.Icon = icon;
+                        entry.IconHost = site.Key;
+                        entry.IconChecked = DateTimeOffset.UtcNow;
+                        if (entry == _editing) ShowEditorIcon();
+                    }
+                }));
+
+                await _session.SaveAsync();
+            } while (_fillIconsAgain && !ct.IsCancellationRequested);
+        }
+        catch (Exception e)
+        {
+            if (e is not OperationCanceledException)
+                Console.Error.WriteLine($"[LenoPass] ícones: {e.Message}");
+        }
+        finally
+        {
+            _fillingIcons = false;
+        }
     }
 }
