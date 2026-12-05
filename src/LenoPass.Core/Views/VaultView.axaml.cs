@@ -16,17 +16,18 @@ public partial class VaultView : UserControl
     private readonly EntriesView _entries;
     private readonly SecurityView _security;
     private bool _locked;
+    private TopLevel? _topLevel;
 
     public event Action? Locked;
 
-    public VaultView(VaultSession session)
+    public VaultView(VaultSession session, AppSettings settings)
     {
         _session = session;
         InitializeComponent();
         AccountLabel.Text = session.Email;
 
         _entries = new EntriesView(session);
-        _security = new SecurityView(session) { IsVisible = false };
+        _security = new SecurityView(session, settings) { IsVisible = false };
         _entries.SessionExpired += Lock;
         _security.SessionExpired += Lock;
         Pages.Children.Add(_entries);
@@ -36,9 +37,20 @@ public partial class VaultView : UserControl
         _idleTimer = new DispatcherTimer { Interval = IdleLock };
         _idleTimer.Tick += (_, _) => Lock();
         _idleTimer.Start();
-        AddHandler(KeyDownEvent, OnAnyKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerMovedEvent, (_, _) => RestartIdle(), RoutingStrategies.Tunnel, handledEventsToo: true);
-        DetachedFromVisualTree += (_, _) => _idleTimer.Stop();
+
+        // Atalhos valem na janela inteira, com o foco em qualquer lugar (ou em nenhum)
+        AttachedToVisualTree += (_, _) =>
+        {
+            _topLevel = TopLevel.GetTopLevel(this);
+            _topLevel?.AddHandler(KeyDownEvent, OnAnyKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _idleTimer.Stop();
+            _topLevel?.RemoveHandler(KeyDownEvent, OnAnyKeyDown);
+            _topLevel = null;
+        };
 
         SizeChanged += (_, e) =>
         {
@@ -51,11 +63,18 @@ public partial class VaultView : UserControl
     private void OnAnyKeyDown(object? sender, KeyEventArgs e)
     {
         RestartIdle();
+        if (e.Handled) return;
         if (e.Key == Key.L && e.KeyModifiers == KeyModifiers.Control)
         {
             e.Handled = true;
             Lock();
+            return;
         }
+        // Buscar e criar levam para o Cofre se estiver em Segurança
+        if (e.KeyModifiers == KeyModifiers.Control && e.Key is Key.K or Key.N && !_entries.IsVisible)
+            ShowPage(entries: true);
+        if (_entries.IsVisible)
+            _entries.HandleShortcut(e);
     }
 
     private void RestartIdle()

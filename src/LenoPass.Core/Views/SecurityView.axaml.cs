@@ -14,14 +14,41 @@ namespace LenoPass.Views;
 public partial class SecurityView : UserControl
 {
     private readonly VaultSession _session;
+    private readonly AppSettings _settings;
     private string[] _recoveryCodes = [];
 
     public event Action? SessionExpired;
 
-    public SecurityView(VaultSession session)
+    public SecurityView(VaultSession session, AppSettings settings)
     {
         _session = session;
+        _settings = settings;
         InitializeComponent();
+
+        VersionText.Text = $"Versão {UpdateService.CurrentVersion}";
+        AppCard.IsVisible = UpdateService.IsSupported;
+        AutoUpdateSwitch.IsChecked = settings.AutoUpdate;
+        AutoUpdateSwitch.IsCheckedChanged += (_, _) =>
+        {
+            _settings.AutoUpdate = AutoUpdateSwitch.IsChecked == true;
+            _settings.Save();
+        };
+    }
+
+    // ───────────── Aplicativo ─────────────
+
+    private async void OnCheckUpdate(object? sender, RoutedEventArgs e)
+    {
+        CheckUpdateButton.IsEnabled = false;
+        Show(UpdateMessage, "Buscando…");
+        var result = await UpdateService.CheckAsync(_settings);
+        CheckUpdateButton.IsEnabled = true;
+        if (result.Error is { } error)
+            Show(UpdateMessage, error, error: true);
+        else if (result.Update is { } update)
+            Show(UpdateMessage, $"Versão {update.Version} disponível: use o botão Atualizar no topo da janela.");
+        else
+            Show(UpdateMessage, "Você já está na versão mais recente.");
     }
 
     /// <summary>Recarrega status do 2FA e aparelhos (chamado ao abrir a página).</summary>

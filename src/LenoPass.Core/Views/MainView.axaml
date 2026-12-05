@@ -1,5 +1,21 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LenoPass.Views"
              x:Class="LenoPass.Views.MainView">
-  <ContentControl Name="Host" />
+  <DockPanel>
+    <!-- Nova versão disponível: aparece em qualquer tela (login ou cofre) -->
+    <Border DockPanel.Dock="Top" Name="UpdateBanner" Classes="reveal" IsVisible="False"
+            Background="{DynamicResource AppAccentWeakBrush}" CornerRadius="10" Margin="10,0,10,8" Padding="14,8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <views:Icon Data="{StaticResource IconDownload}" Size="16" Foreground="{DynamicResource AppAccentBrush}" />
+        <TextBlock Grid.Column="1" Name="UpdateText" Margin="10,0" VerticalAlignment="Center"
+                   TextWrapping="Wrap" FontSize="13" />
+        <Button Grid.Column="2" Name="UpdateLaterButton" Classes="ghost" Content="Depois" Padding="10,4"
+                Click="OnUpdateLater" />
+        <Button Grid.Column="3" Name="UpdateButton" Theme="{DynamicResource SolidButton}" Classes="Primary"
+                Content="Atualizar" Padding="14,4" Margin="6,0,0,0" Click="OnUpdate" />
+      </Grid>
+    </Border>
+    <ContentControl Name="Host" />
+  </DockPanel>
 </UserControl>

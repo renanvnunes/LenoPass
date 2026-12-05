@@ -3,6 +3,7 @@
         xmlns:views="using:LenoPass.Views"
         x:Class="LenoPass.Views.MainWindow"
         Title="LenoPass"
+        Icon="avares://LenoPass.Core/Assets/lenopass.png"
         Width="1000" Height="680" MinWidth="448" MinHeight="460"
         WindowStartupLocation="CenterScreen"
         WindowDecorations="None"

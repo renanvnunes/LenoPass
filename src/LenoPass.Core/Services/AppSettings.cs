@@ -15,6 +15,11 @@ public sealed class AppSettings
     /// <summary>Recebido no primeiro login com 2FA; dispensa o código neste aparelho.</summary>
     public string? DeviceToken { get; set; }
 
+    /// <summary>Busca novas versões sozinho (uma vez por dia) e avisa quando houver.</summary>
+    public bool AutoUpdate { get; set; } = true;
+
+    public DateTime LastUpdateCheck { get; set; }
+
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LenoPass", "settings.json");
 

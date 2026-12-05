@@ -146,6 +146,23 @@
         </StackPanel>
       </Border>
 
+      <!-- Aplicativo (só no desktop: versão e atualizações) -->
+      <Border Name="AppCard" Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Aplicativo" FontSize="15" FontWeight="SemiBold" />
+              <TextBlock Name="VersionText" Classes="muted" FontSize="13" />
+            </StackPanel>
+            <Button Grid.Column="1" Name="CheckUpdateButton" Content="Buscar atualização" VerticalAlignment="Center"
+                    Click="OnCheckUpdate" />
+          </Grid>
+          <ToggleSwitch Name="AutoUpdateSwitch" OnContent="Buscar atualizações automaticamente (uma vez por dia)"
+                        OffContent="Buscar atualizações automaticamente (uma vez por dia)" />
+          <TextBlock Name="UpdateMessage" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+        </StackPanel>
+      </Border>
+
     </StackPanel>
   </ScrollViewer>
 </UserControl>

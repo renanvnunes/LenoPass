@@ -12,6 +12,8 @@
     <Authors>Renan Nunes</Authors>
     <Copyright>© 2026 Renan Nunes</Copyright>
     <PublishAot>true</PublishAot>
+    <!-- Ícone do .exe no Windows (o mesmo do instalador) -->
+    <ApplicationIcon>../../packaging/LenoPass.ico</ApplicationIcon>
     <InvariantGlobalization>true</InvariantGlobalization>
     <!-- O tema Semi cria CultureInfo para os idiomas dele; permite isso sem levar o ICU -->
     <PredefinedCulturesOnly>false</PredefinedCulturesOnly>

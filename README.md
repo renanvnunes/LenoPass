@@ -1,6 +1,6 @@
 # LenoPass
 
-Gerenciador de senhas próprio: app desktop (Linux e Windows) e Android, sincronizando com uma API na sua VPS.
+Gerenciador de senhas próprio: app desktop (Linux e Windows) e Android, sincronizando com uma API.
 
 Feito com [Avalonia](https://avaloniaui.net/) e .NET 10.
 
@@ -21,6 +21,19 @@ src/LenoPass.Android/   APK (instalado direto, sem Play Store)
 src/LenoPass.Server/    API da VPS (SQLite)
 tests/LenoPass.Tests/   testes da criptografia e do TOTP
 ```
+
+## Instalação
+
+Baixe o `.deb` (Linux) ou o instalador `.exe` (Windows) na página de [Releases](https://github.com/renanvnunes/LenoPass/releases). Os dois são compilados com Native AOT.
+
+Para gerar localmente:
+
+```bash
+packaging/build-deb.sh                                              # Linux → dist/lenopass_<versão>_amd64.deb
+powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1 -Installer   # Windows → dist/LenoPass_<versão>_win-x64-setup.exe
+```
+
+**Novo release:** aumente a `<Version>` em `src/LenoPass/LenoPass.csproj` e faça push (ou merge) na `main`. O GitHub Actions compila os dois pacotes e publica o release `v<versão>` sozinho. Push sem mudar a versão só compila.
 
 ## Desenvolvimento
 
