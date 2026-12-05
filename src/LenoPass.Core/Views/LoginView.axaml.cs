@@ -19,8 +19,11 @@ public partial class LoginView : UserControl
         InitializeComponent();
         ServerBox.Text = settings.ServerUrl;
         EmailBox.Text = settings.Email;
-        ShowAccountSummary(!string.IsNullOrEmpty(settings.Email) && !string.IsNullOrEmpty(settings.ServerUrl));
-        AttachedToVisualTree += (_, _) => (AccountSummary.IsVisible ? PasswordBox : ServerBox).Focus();
+        ShowAccountSummary(
+            !string.IsNullOrEmpty(settings.Email) && !string.IsNullOrEmpty(settings.ServerUrl)
+        );
+        AttachedToVisualTree += (_, _) =>
+            (AccountSummary.IsVisible ? PasswordBox : ServerBox).Focus();
     }
 
     /// <summary>Conta já usada neste aparelho: esconde servidor e e-mail atrás de um resumo.</summary>
@@ -28,7 +31,8 @@ public partial class LoginView : UserControl
     {
         AccountSummary.IsVisible = show;
         AccountFields.IsVisible = !show;
-        if (!show) return;
+        if (!show)
+            return;
         AccountEmail.Text = _settings.Email;
         AccountServer.Text = _settings.ServerUrl.Replace("https://", "").Replace("http://", "");
         AccountInitial.Text = _settings.Email[..1].ToUpperInvariant();
@@ -49,22 +53,30 @@ public partial class LoginView : UserControl
 
     private async void OnLogin(object? sender, RoutedEventArgs e)
     {
-        if (!ReadForm()) return;
-        await Run("Desbloqueando…", async () =>
-        {
-            try
+        if (!ReadForm())
+            return;
+        await Run(
+            "Desbloqueando…",
+            async () =>
             {
-                var session = await VaultSession.LoginAsync(_settings, PasswordBox.Text!, NullIfEmpty(TotpBox.Text));
-                PasswordBox.Text = "";
-                Unlocked?.Invoke(session);
+                try
+                {
+                    var session = await VaultSession.LoginAsync(
+                        _settings,
+                        PasswordBox.Text!,
+                        NullIfEmpty(TotpBox.Text)
+                    );
+                    PasswordBox.Text = "";
+                    Unlocked?.Invoke(session);
+                }
+                catch (TotpRequiredException)
+                {
+                    TotpPanel.IsVisible = true;
+                    Subtitle.Text = "Confirme com o código do seu app autenticador";
+                    TotpBox.Focus();
+                }
             }
-            catch (TotpRequiredException)
-            {
-                TotpPanel.IsVisible = true;
-                Subtitle.Text = "Confirme com o código do seu app autenticador";
-                TotpBox.Focus();
-            }
-        });
+        );
     }
 
     private async void OnRegister(object? sender, RoutedEventArgs e)
@@ -75,17 +87,25 @@ public partial class LoginView : UserControl
             ServerBox.Focus();
             return;
         }
-        if (!ReadForm()) return;
-        if (PasswordBox.Text!.Length < 12)
+        if (!ReadForm())
+            return;
+        if (PasswordBox.Text!.Length < 8)
         {
-            ShowStatus("A senha mestra precisa ter pelo menos 12 caracteres.");
+            ShowStatus("A senha mestra precisa ter pelo menos 8 caracteres.");
             return;
         }
-        await Run("Criando conta…", async () =>
-        {
-            await VaultSession.CreateAccountAsync(_settings.ServerUrl, _settings.Email, PasswordBox.Text!);
-            Subtitle.Text = "Conta criada. Agora é só desbloquear.";
-        });
+        await Run(
+            "Criando conta…",
+            async () =>
+            {
+                await VaultSession.CreateAccountAsync(
+                    _settings.ServerUrl,
+                    _settings.Email,
+                    PasswordBox.Text!
+                );
+                Subtitle.Text = "Conta criada. Agora é só desbloquear.";
+            }
+        );
     }
 
     private bool ReadForm()
@@ -97,7 +117,10 @@ public partial class LoginView : UserControl
             ShowStatus("Preencha servidor, e-mail e senha.");
             return false;
         }
-        if (server != _settings.ServerUrl || !email.Equals(_settings.Email, StringComparison.OrdinalIgnoreCase))
+        if (
+            server != _settings.ServerUrl
+            || !email.Equals(_settings.Email, StringComparison.OrdinalIgnoreCase)
+        )
             _settings.DeviceToken = null; // o aparelho confiável vale só para aquela conta
         _settings.ServerUrl = server;
         _settings.Email = email;
@@ -118,21 +141,25 @@ public partial class LoginView : UserControl
         }
         catch (ApiException ex)
         {
-            ShowStatus(ex.Code switch
-            {
-                ApiErrors.InvalidCredentials => "E-mail ou senha incorretos.",
-                ApiErrors.InvalidTotp => "Código inválido ou já usado.",
-                ApiErrors.RegistrationClosed => "O servidor não aceita novas contas.",
-                ApiErrors.EmailTaken => "Já existe uma conta com esse e-mail.",
-                _ when ex.Status == System.Net.HttpStatusCode.TooManyRequests => "Muitas tentativas. Aguarde um minuto.",
-                _ => $"Erro do servidor: {ex.Code}",
-            });
+            ShowStatus(
+                ex.Code switch
+                {
+                    ApiErrors.InvalidCredentials => "E-mail ou senha incorretos.",
+                    ApiErrors.InvalidTotp => "Código inválido ou já usado.",
+                    ApiErrors.RegistrationClosed => "O servidor não aceita novas contas.",
+                    ApiErrors.EmailTaken => "Já existe uma conta com esse e-mail.",
+                    _ when ex.Status == System.Net.HttpStatusCode.TooManyRequests =>
+                        "Muitas tentativas. Aguarde um minuto.",
+                    _ => $"Erro do servidor: {ex.Code}",
+                }
+            );
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             ShowStatus("Não foi possível conectar ao servidor.");
         }
-        catch (Exception ex) when (ex is ArgumentException or UriFormatException or InvalidOperationException)
+        catch (Exception ex)
+            when (ex is ArgumentException or UriFormatException or InvalidOperationException)
         {
             ShowStatus(ex.Message);
         }

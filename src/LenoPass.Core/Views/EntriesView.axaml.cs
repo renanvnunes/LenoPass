@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using LenoPass.Api;
 using LenoPass.Models;
 using LenoPass.Services;
@@ -115,6 +116,12 @@ public partial class EntriesView : UserControl
         StatusText.Text = "";
         DeleteButton.IsVisible = _session.Data.Entries.Contains(entry);
         EmptyDetail.IsVisible = false;
+        if (Editor.IsVisible)
+        {
+            // Já aberto: repete o fade trocando a classe (a animação roda quando o estilo volta a valer)
+            Editor.Classes.Remove("enter");
+            Dispatcher.UIThread.Post(() => Editor.Classes.Add("enter"), DispatcherPriority.Background);
+        }
         Editor.IsVisible = true;
         UpdatePanes();
     }

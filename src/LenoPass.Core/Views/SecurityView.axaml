@@ -57,29 +57,37 @@
 
           <Button Name="TotpSetupButton" HorizontalAlignment="Left" Content="Ativar" Click="OnSetupTotp" />
 
-          <!-- Configuração: chave + código -->
-          <StackPanel Name="TotpSetupPanel" Spacing="12" IsVisible="False">
-            <TextBlock TextWrapping="Wrap" FontSize="13"
-                       Text="1. No app autenticador (Aegis, Google Authenticator), adicione uma conta com esta chave:" />
-            <Grid ColumnDefinitions="*,Auto">
-              <Border Classes="code" Margin="0">
-                <SelectableTextBlock Name="TotpSecretText" FontFamily="{StaticResource AppMonoFont}" TextWrapping="Wrap" />
-              </Border>
-              <Button Grid.Column="1" Classes="ghost icon" Margin="8,0,0,0" ToolTip.Tip="Copiar chave" Click="OnCopySecret">
-                <views:Icon Data="{StaticResource IconCopy}" Size="16" />
-              </Button>
-            </Grid>
-            <TextBlock TextWrapping="Wrap" FontSize="13" Text="2. Digite o código de 6 dígitos que o app mostrar:" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBox Name="TotpCodeBox" Width="160" MinHeight="40" MaxLength="6" PlaceholderText="000000"
-                       FontFamily="{StaticResource AppMonoFont}" />
-              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Confirmar" Click="OnEnableTotp" />
-              <Button Classes="ghost" Content="Cancelar" Click="OnCancelTotp" />
+          <!-- Configuração: QR code (ou chave) + código -->
+          <Grid Name="TotpSetupPanel" Classes="reveal" ColumnDefinitions="Auto,*" IsVisible="False">
+            <views:QrCodeView Name="TotpQr" Width="176" Height="176" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Spacing="12" Margin="20,0,0,0">
+              <StackPanel Spacing="4">
+                <TextBlock FontWeight="SemiBold" Text="1. Escaneie com o app autenticador" />
+                <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                           Text="Aegis, Google Authenticator, Microsoft Authenticator ou outro." />
+              </StackPanel>
+              <Expander Header="Não consegue escanear? Digite a chave" Padding="0,8,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                  <Border Classes="code" Margin="0">
+                    <SelectableTextBlock Name="TotpSecretText" FontFamily="{StaticResource AppMonoFont}" TextWrapping="Wrap" />
+                  </Border>
+                  <Button Grid.Column="1" Classes="ghost icon" Margin="8,0,0,0" ToolTip.Tip="Copiar chave" Click="OnCopySecret">
+                    <views:Icon Data="{StaticResource IconCopy}" Size="16" />
+                  </Button>
+                </Grid>
+              </Expander>
+              <TextBlock FontWeight="SemiBold" Text="2. Digite o código de 6 dígitos" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox Name="TotpCodeBox" Width="140" MinHeight="40" MaxLength="6" PlaceholderText="000000"
+                         FontFamily="{StaticResource AppMonoFont}" />
+                <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Confirmar" Click="OnEnableTotp" />
+                <Button Classes="ghost" Content="Cancelar" Click="OnCancelTotp" />
+              </StackPanel>
             </StackPanel>
-          </StackPanel>
+          </Grid>
 
           <!-- Códigos de recuperação, mostrados uma vez -->
-          <Border Name="RecoveryPanel" Background="{DynamicResource AppAccentWeakBrush}" Padding="16" IsVisible="False">
+          <Border Name="RecoveryPanel" Classes="reveal" Background="{DynamicResource AppAccentWeakBrush}" Padding="16" IsVisible="False">
             <StackPanel Spacing="10">
               <TextBlock FontWeight="SemiBold" Text="Guarde seus códigos de recuperação" />
               <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="13"

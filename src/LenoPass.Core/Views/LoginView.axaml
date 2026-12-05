@@ -29,7 +29,7 @@
             <Button Grid.Column="2" Classes="ghost" Content="Trocar" Click="OnChangeAccount" />
           </Grid>
 
-          <StackPanel Name="AccountFields" Spacing="14">
+          <StackPanel Name="AccountFields" Classes="reveal" Spacing="14">
             <StackPanel>
               <TextBlock Classes="label" Text="Servidor" />
               <TextBox Name="ServerBox" PlaceholderText="https://pass.seudominio.com" MinHeight="40">
@@ -68,7 +68,7 @@
             </TextBox>
           </StackPanel>
 
-          <StackPanel Name="TotpPanel" IsVisible="False">
+          <StackPanel Name="TotpPanel" Classes="reveal" IsVisible="False">
             <TextBlock Classes="label" Text="Código de verificação" />
             <TextBox Name="TotpBox" PlaceholderText="6 dígitos ou código de recuperação" MinHeight="40" MaxLength="11">
               <TextBox.InnerLeftContent>
@@ -78,7 +78,7 @@
             </TextBox>
           </StackPanel>
 
-          <TextBlock Name="StatusText" Classes="error" IsVisible="False" />
+          <TextBlock Name="StatusText" Classes="error reveal" IsVisible="False" />
 
           <Button Name="LoginButton" Theme="{DynamicResource SolidButton}" Classes="Primary"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"

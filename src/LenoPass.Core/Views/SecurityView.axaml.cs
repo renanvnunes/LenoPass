@@ -95,6 +95,7 @@ public partial class SecurityView : UserControl
             var setup = await _session.Api.SetupTotpAsync();
             // Em grupos de 4, mais fácil de digitar no celular
             TotpSecretText.Text = string.Join(' ', setup.Secret.Chunk(4).Select(c => new string(c)));
+            TotpQr.Text = setup.Uri;
             TotpCodeBox.Text = "";
             TotpSetupPanel.IsVisible = true;
             TotpSetupButton.IsVisible = false;
@@ -111,6 +112,7 @@ public partial class SecurityView : UserControl
             TotpSetupPanel.IsVisible = false;
             TotpSetupButton.IsVisible = true;
             TotpMessage.IsVisible = false;
+            TotpQr.Text = null; // o segredo não fica na tela depois de ativar
             ShowTotpStatus(true, result.RecoveryCodes.Length);
             ShowRecoveryCodes(result.RecoveryCodes);
         }, TotpMessage);
@@ -118,6 +120,7 @@ public partial class SecurityView : UserControl
 
     private void OnCancelTotp(object? sender, RoutedEventArgs e)
     {
+        TotpQr.Text = null;
         TotpSetupPanel.IsVisible = false;
         TotpSetupButton.IsVisible = true;
         TotpMessage.IsVisible = false;

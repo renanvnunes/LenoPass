@@ -86,7 +86,7 @@
       <Panel Grid.Column="1" Name="DetailPane" Margin="16,0,0,0">
 
         <!-- Nada selecionado -->
-        <StackPanel Name="EmptyDetail" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+        <StackPanel Name="EmptyDetail" Classes="reveal" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
           <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource AppSurfaceBrush}"
                   HorizontalAlignment="Center">
             <views:Icon Data="{StaticResource IconKey}" Size="22" Foreground="{DynamicResource AppTextMutedBrush}" />
@@ -94,7 +94,7 @@
           <TextBlock Classes="muted" FontSize="13" Text="Selecione um item ou crie um novo" />
         </StackPanel>
 
-        <Border Name="Editor" Classes="card" IsVisible="False">
+        <Border Name="Editor" Classes="card reveal" IsVisible="False">
           <DockPanel>
             <!-- Rodapé -->
             <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" CornerRadius="0" Padding="16,12">
