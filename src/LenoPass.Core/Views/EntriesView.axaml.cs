@@ -31,20 +31,42 @@ public partial class EntriesView : UserControl
         SearchBox.TextChanged += (_, _) => RefreshList();
         TitleBox.TextChanged += (_, _) =>
             EditorInitial.Text = string.IsNullOrWhiteSpace(TitleBox.Text) ? "?" : TitleBox.Text.Trim()[..1].ToUpperInvariant();
-        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        // O aviso de campo obrigatório some assim que o usuário digita
+        foreach (var box in new[] { UsernameBox, PasswordBox })
+            box.TextChanged += (_, _) =>
+            {
+                if (!string.IsNullOrWhiteSpace(box.Text)) box.Classes.Remove("invalid");
+            };
         SizeChanged += (_, e) => SetNarrow(e.NewSize.Width < NarrowWidth);
         RefreshList();
     }
 
-    private void OnKeyDown(object? sender, KeyEventArgs e)
+    /// <summary>Atalhos da página, recebidos da janela inteira (ver VaultView).</summary>
+    public void HandleShortcut(KeyEventArgs e)
     {
+        if (ConfirmOverlay.IsVisible)
+        {
+            if (e.Key == Key.Escape)
+            {
+                ConfirmOverlay.IsVisible = false;
+                e.Handled = true;
+            }
+            return; // com a confirmação aberta, os atalhos ficam parados
+        }
         if (e.KeyModifiers != KeyModifiers.Control) return;
         switch (e.Key)
         {
-            case Key.F: SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; break;
+            case Key.K: FocusSearch(); e.Handled = true; break;
             case Key.N: OnNew(null, new RoutedEventArgs()); e.Handled = true; break;
             case Key.S when Editor.IsVisible: OnSave(null, new RoutedEventArgs()); e.Handled = true; break;
         }
+    }
+
+    public void FocusSearch()
+    {
+        if (_narrow && _editing is not null) CloseEditor(); // na tela estreita, a busca fica na lista
+        SearchBox.Focus();
+        SearchBox.SelectAll();
     }
 
     // ───────────── Layout ─────────────
@@ -113,7 +135,9 @@ public partial class EntriesView : UserControl
         UrlBox.Text = entry.Url;
         NotesBox.Text = entry.Notes;
         RevealButton.IsChecked = false;
-        StatusText.Text = "";
+        SetStatus("");
+        UsernameBox.Classes.Remove("invalid");
+        PasswordBox.Classes.Remove("invalid");
         DeleteButton.IsVisible = _session.Data.Entries.Contains(entry);
         EmptyDetail.IsVisible = false;
         if (Editor.IsVisible)
@@ -139,7 +163,7 @@ public partial class EntriesView : UserControl
 
     private async void OnSave(object? sender, RoutedEventArgs e)
     {
-        if (_editing is null) return;
+        if (_editing is null || !ValidateRequired()) return;
         _editing.Title = TitleBox.Text?.Trim() ?? "";
         _editing.Username = UsernameBox.Text ?? "";
         _editing.Password = PasswordBox.Text ?? "";
@@ -151,14 +175,31 @@ public partial class EntriesView : UserControl
 
         if (await SaveVault())
         {
-            StatusText.Text = "Salvo";
+            SetStatus("Salvo");
             DeleteButton.IsVisible = true;
             RefreshList();
         }
     }
 
-    private async void OnDelete(object? sender, RoutedEventArgs e)
+    private void OnDelete(object? sender, RoutedEventArgs e)
     {
+        if (_editing is null) return;
+        ConfirmText.Text = $"“{_editing.DisplayTitle}” será apagado do cofre em todos os aparelhos. Não dá para desfazer.";
+        ConfirmOverlay.IsVisible = true;
+        CancelDeleteButton.Focus(); // Enter por engano cancela, não exclui
+    }
+
+    private void OnCancelDelete(object? sender, RoutedEventArgs e) => ConfirmOverlay.IsVisible = false;
+
+    // Clique fora do cartão cancela
+    private void OnOverlayPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Source == ConfirmOverlay) ConfirmOverlay.IsVisible = false;
+    }
+
+    private async void OnConfirmDelete(object? sender, RoutedEventArgs e)
+    {
+        ConfirmOverlay.IsVisible = false;
         if (_editing is null) return;
         _session.Data.Entries.Remove(_editing);
         if (await SaveVault())
@@ -166,6 +207,32 @@ public partial class EntriesView : UserControl
             CloseEditor();
             RefreshList();
         }
+    }
+
+    /// <summary>Usuário e senha são obrigatórios: marca os campos vazios e foca o primeiro.</summary>
+    private bool ValidateRequired()
+    {
+        var missing = new List<TextBox>();
+        foreach (var box in new[] { UsernameBox, PasswordBox })
+        {
+            if (string.IsNullOrWhiteSpace(box.Text))
+            {
+                box.Classes.Add("invalid");
+                missing.Add(box);
+            }
+        }
+        if (missing.Count == 0) return true;
+
+        missing[0].Focus();
+        SetStatus(missing.Count == 2 ? "Preencha usuário e senha" : $"Preencha {(missing[0] == UsernameBox ? "o usuário" : "a senha")}", error: true);
+        return false;
+    }
+
+    private void SetStatus(string text, bool error = false)
+    {
+        StatusText.Text = text;
+        StatusText.Classes.Set("error", error);
+        StatusText.Classes.Set("muted", !error);
     }
 
     /// <returns>true se o servidor aceitou.</returns>
@@ -191,7 +258,7 @@ public partial class EntriesView : UserControl
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
-            StatusText.Text = "Sem conexão: não salvou";
+            SetStatus("Sem conexão: não salvou", error: true);
         }
         finally
         {
@@ -217,12 +284,12 @@ public partial class EntriesView : UserControl
     private async void OnCopyUsername(object? sender, RoutedEventArgs e)
     {
         if (await SecureClipboard.CopyAsync(this, UsernameBox.Text, sensitive: false))
-            StatusText.Text = "Usuário copiado";
+            SetStatus("Usuário copiado");
     }
 
     private async void OnCopyPassword(object? sender, RoutedEventArgs e)
     {
         if (await SecureClipboard.CopyAsync(this, PasswordBox.Text, sensitive: true))
-            StatusText.Text = $"Senha copiada (some em {SecureClipboard.ClearAfter.TotalSeconds:0} s)";
+            SetStatus($"Senha copiada (some em {SecureClipboard.ClearAfter.TotalSeconds:0} s)");
     }
 }

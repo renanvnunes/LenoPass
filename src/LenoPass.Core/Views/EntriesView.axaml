@@ -5,6 +5,11 @@
              x:Class="LenoPass.Views.EntriesView">
 
   <UserControl.Styles>
+    <!-- Campo obrigatório vazio ao salvar -->
+    <Style Selector="TextBox.invalid, TextBox.invalid:pointerover, TextBox.invalid:focus">
+      <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
     <!-- Botão de ícone pequeno dentro de um campo (copiar, mostrar, gerar) -->
     <Style Selector="Button.inner, ToggleButton.inner">
       <Setter Property="Width" Value="32" />
@@ -33,6 +38,7 @@
     </Style>
   </UserControl.Styles>
 
+  <Panel>
   <Grid RowDefinitions="Auto,*" Margin="24,24,24,16">
 
     <!-- Cabeçalho -->
@@ -54,7 +60,7 @@
 
       <!-- Lista -->
       <DockPanel Name="ListPane">
-        <TextBox DockPanel.Dock="Top" Name="SearchBox" PlaceholderText="Buscar (Ctrl+F)" MinHeight="40" Margin="0,0,0,10">
+        <TextBox DockPanel.Dock="Top" Name="SearchBox" PlaceholderText="Buscar (Ctrl+K)" MinHeight="40" Margin="0,0,0,10">
           <TextBox.InnerLeftContent>
             <views:Icon Data="{StaticResource IconSearch}" Size="16" Margin="12,0,2,0"
                         Foreground="{DynamicResource AppTextMutedBrush}" />
@@ -127,7 +133,7 @@
                 </Grid>
 
                 <StackPanel>
-                  <TextBlock Classes="label" Text="Usuário" />
+                  <TextBlock Classes="label"><Run Text="Usuário" /><Run Text=" *" Foreground="{DynamicResource AppDangerBrush}" /></TextBlock>
                   <TextBox Name="UsernameBox" MinHeight="40">
                     <TextBox.InnerRightContent>
                       <Button Classes="inner" Margin="0,0,4,0" ToolTip.Tip="Copiar usuário" Click="OnCopyUsername">
@@ -138,7 +144,7 @@
                 </StackPanel>
 
                 <StackPanel>
-                  <TextBlock Classes="label" Text="Senha" />
+                  <TextBlock Classes="label"><Run Text="Senha" /><Run Text=" *" Foreground="{DynamicResource AppDangerBrush}" /></TextBlock>
                   <TextBox Name="PasswordBox" PasswordChar="•" MinHeight="40" FontFamily="{StaticResource AppMonoFont}">
                     <TextBox.InnerRightContent>
                       <StackPanel Orientation="Horizontal" Margin="0,0,4,0">
@@ -177,4 +183,25 @@
       </Panel>
     </Grid>
   </Grid>
+
+  <!-- Confirmação de exclusão, sobre a página inteira -->
+  <Border Name="ConfirmOverlay" Background="#99000000" CornerRadius="12" IsVisible="False" PointerPressed="OnOverlayPressed">
+    <Border Classes="card reveal" MaxWidth="400" Margin="24" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="{DynamicResource AppPanelBrush}" BoxShadow="0 12 40 0 #66000000">
+      <StackPanel Spacing="16">
+        <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AppDangerHoverBrush}" HorizontalAlignment="Left">
+          <views:Icon Data="{StaticResource IconTrash}" Size="20" Foreground="{DynamicResource AppDangerBrush}" />
+        </Border>
+        <StackPanel Spacing="6">
+          <TextBlock Text="Excluir item?" FontSize="17" FontWeight="SemiBold" />
+          <TextBlock Name="ConfirmText" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Name="CancelDeleteButton" Classes="ghost" Content="Cancelar" Click="OnCancelDelete" />
+          <Button Theme="{DynamicResource SolidButton}" Classes="Danger" Content="Excluir" Click="OnConfirmDelete" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+  </Panel>
 </UserControl>
