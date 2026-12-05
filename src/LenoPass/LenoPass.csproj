@@ -8,7 +8,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <AssemblyName>LenoPass</AssemblyName>
     <RootNamespace>LenoPass</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Authors>Renan Nunes</Authors>
     <Copyright>© 2026 Renan Nunes</Copyright>
     <PublishAot>true</PublishAot>

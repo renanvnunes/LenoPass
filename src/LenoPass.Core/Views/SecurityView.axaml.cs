@@ -250,14 +250,16 @@ public partial class SecurityView : UserControl
             }
             ExportPasswordBox.Text = "";
 
-            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-            {
-                Title = "Exportar senhas",
-                SuggestedFileName = $"lenopass-{DateTime.Now:yyyy-MM-dd}.csv",
-                DefaultExtension = "csv",
-                FileTypeChoices = [CsvType],
-                ShowOverwritePrompt = true,
-            });
+            IStorageFile? file;
+            using (ProcessHardening.SuspendForPortal())
+                file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+                {
+                    Title = "Exportar senhas",
+                    SuggestedFileName = $"lenopass-{DateTime.Now:yyyy-MM-dd}.csv",
+                    DefaultExtension = "csv",
+                    FileTypeChoices = [CsvType],
+                    ShowOverwritePrompt = true,
+                });
             if (file is null)
             {
                 TransferMessage.IsVisible = false;
@@ -277,7 +279,7 @@ public partial class SecurityView : UserControl
             var count = _session.Data.Entries.Count;
             Show(TransferMessage, $"{count} {(count == 1 ? "item exportado" : "itens exportados")} para {file.Name}. O arquivo não é criptografado: apague quando não precisar mais.");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex)
         {
             Show(TransferMessage, $"Não foi possível gravar o arquivo: {ex.Message}", error: true);
         }
@@ -290,12 +292,22 @@ public partial class SecurityView : UserControl
     private async void OnImport(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage) return;
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        IReadOnlyList<IStorageFile> files;
+        try
         {
-            Title = "Importar senhas",
-            AllowMultiple = false,
-            FileTypeFilter = [CsvType, FilePickerFileTypes.All],
-        });
+            using (ProcessHardening.SuspendForPortal())
+                files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+                {
+                    Title = "Importar senhas",
+                    AllowMultiple = false,
+                    FileTypeFilter = [CsvType, FilePickerFileTypes.All],
+                });
+        }
+        catch (Exception ex)
+        {
+            Show(TransferMessage, $"Não foi possível abrir o seletor de arquivos: {ex.Message}", error: true);
+            return;
+        }
         if (files.Count == 0) return;
 
         ImportButton.IsEnabled = false;
