@@ -20,6 +20,9 @@ public sealed class AppSettings
 
     public DateTime LastUpdateCheck { get; set; }
 
+    /// <summary>Extensões de navegador pareadas (hash SHA-256 da chave de cada uma).</summary>
+    public List<string> BrowserKeys { get; set; } = [];
+
     private static string FilePath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LenoPass", "settings.json");
 

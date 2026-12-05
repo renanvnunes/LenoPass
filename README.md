@@ -19,6 +19,7 @@ src/LenoPass.Core/      telas e serviços compartilhados (desktop + Android)
 src/LenoPass/           app desktop
 src/LenoPass.Android/   APK (instalado direto, sem Play Store)
 src/LenoPass.Server/    API da VPS (SQLite)
+extension/              extensão do navegador (Chrome, Edge, Brave)
 tests/LenoPass.Tests/   testes da criptografia e do TOTP
 ```
 
@@ -36,6 +37,17 @@ powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1 -Installer 
 **Atualização automática:** o app instalado busca uma versão nova uma vez por dia e mostra uma faixa com o botão **Atualizar**. No Windows ele baixa o instalador, fecha e abre sozinho. No Linux baixa o `.deb` e pede a senha do sistema para instalar. Antes de instalar, o arquivo é conferido contra o `SHA256SUMS` do release. A busca automática pode ser desligada em Segurança → Aplicativo.
 
 **Novo release:** aumente a `<Version>` em `src/LenoPass/LenoPass.csproj` e faça push (ou merge) na `main`. O GitHub Actions compila os dois pacotes e publica o release `v<versão>` sozinho. Push sem mudar a versão só compila.
+
+## Extensão do navegador
+
+Preenche logins no Chrome, Edge e Brave usando o app desktop: a extensão não guarda nem cifra nada, pede cada login ao app na hora (native messaging). Precisa do LenoPass desktop aberto e desbloqueado.
+
+1. Abra o LenoPass desktop uma vez: ele se registra nos navegadores instalados.
+2. Baixe o `lenopass-extension-<versão>.zip` do release e descompacte numa pasta fixa (ou use a pasta `extension/` deste repositório).
+3. No navegador, abra `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
+4. Clique no ícone do LenoPass (ou `Ctrl+Shift+L`) → **Conectar** e confirme no app se o código for o mesmo.
+
+Segurança: só a extensão do LenoPass (ID fixo `lgkpjgjlgbjikcgoiakknbpljhnllpnf`) pode abrir o host; cada navegador precisa ser pareado no app, que guarda só o hash da chave (Segurança → Extensão do navegador → Desconectar todas). A extensão só age na aba quando você abre o popup ou usa o atalho, e só preenche logins do mesmo site (`github.com.golpe.io` não recebe o login do `github.com`); de outros sites dá só para copiar.
 
 ## Desenvolvimento
 

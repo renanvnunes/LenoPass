@@ -13,6 +13,7 @@ public partial class App : Application
 {
     private MainWindow? _mainWindow;
     private SingleInstance? _ipc;
+    private BrowserBridge? _browser;
 
     public override void Initialize()
     {
@@ -29,12 +30,31 @@ public partial class App : Application
             desktop.MainWindow = _mainWindow;
             // A janela escondida na bandeja não conta como "fechada": só o Sair encerra
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            desktop.Exit += (_, _) => _ipc?.Dispose();
+            desktop.Exit += (_, _) =>
+            {
+                _ipc?.Dispose();
+                _browser?.Dispose();
+            };
 
             SetupTrayIcon();
             // Abrir o LenoPass de novo (menu, atalho) mostra esta janela em vez de abrir outro app
             try { _ipc = SingleInstance.StartServer(cmd => Dispatcher.UIThread.Post(() => HandleCommand(cmd))); }
             catch (Exception ex) { Console.Error.WriteLine($"[LenoPass] instância única indisponível: {ex.Message}"); }
+
+            // Extensão do navegador: registra o host e atende os pedidos dela
+            _ = Task.Run(BrowserIntegration.Register);
+            var main = _mainWindow.MainContent;
+            try
+            {
+                _browser = new BrowserBridge(main.Settings, () => main.CurrentSession,
+                    async (browser, code) =>
+                    {
+                        ShowMainWindow();
+                        return await main.ConfirmBrowserAsync(browser, code);
+                    },
+                    ShowMainWindow);
+            }
+            catch (Exception ex) { Console.Error.WriteLine($"[LenoPass] extensão do navegador indisponível: {ex.Message}"); }
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
         {

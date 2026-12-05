@@ -146,6 +146,20 @@
         </StackPanel>
       </Border>
 
+      <!-- Navegador (só no desktop) -->
+      <Border Name="BrowserCard" Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Extensão do navegador" FontSize="15" FontWeight="SemiBold" />
+              <TextBlock Name="BrowserText" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="1" Name="BrowserRevokeButton" Classes="ghost" Foreground="{DynamicResource AppDangerBrush}" Content="Desconectar todas"
+                    VerticalAlignment="Center" Margin="12,0,0,0" Click="OnRevokeBrowsers" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
       <!-- Exportar e importar -->
       <Border Classes="card" Padding="20">
         <StackPanel Spacing="12">

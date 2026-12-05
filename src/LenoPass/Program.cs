@@ -20,6 +20,10 @@ internal static class Program
             LenoPass.Services.ProcessHardening.Enable();
         }
 
+        // Aberto pelo navegador (extensão): só repassa mensagens para o app, sem janela
+        if (LenoPass.Services.NativeHost.IsLaunch(args))
+            return LenoPass.Services.NativeHost.Run();
+
         // Já aberto (talvez escondido na bandeja): só pede para mostrar a janela
         if (LenoPass.Services.SingleInstance.TrySendToRunningInstance("show"))
             return 0;

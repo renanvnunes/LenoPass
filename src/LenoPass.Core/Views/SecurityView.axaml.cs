@@ -31,12 +31,35 @@ public partial class SecurityView : UserControl
 
         VersionText.Text = $"Versão {UpdateService.CurrentVersion}";
         AppCard.IsVisible = UpdateService.IsSupported;
+        BrowserCard.IsVisible = !OperatingSystem.IsAndroid();
+        ShowBrowsers();
         AutoUpdateSwitch.IsChecked = settings.AutoUpdate;
         AutoUpdateSwitch.IsCheckedChanged += (_, _) =>
         {
             _settings.AutoUpdate = AutoUpdateSwitch.IsChecked == true;
             _settings.Save();
         };
+    }
+
+    // ───────────── Navegador ─────────────
+
+    private void ShowBrowsers()
+    {
+        var count = _settings.BrowserKeys.Count;
+        BrowserText.Text = count switch
+        {
+            0 => "Nenhuma extensão conectada. Instale a extensão do LenoPass no Chrome, Edge ou Brave e clique em Conectar nela.",
+            1 => "1 extensão conectada. Ela preenche logins enquanto este app estiver aberto e desbloqueado.",
+            _ => $"{count} extensões conectadas. Elas preenchem logins enquanto este app estiver aberto e desbloqueado.",
+        };
+        BrowserRevokeButton.IsVisible = count > 0;
+    }
+
+    private void OnRevokeBrowsers(object? sender, RoutedEventArgs e)
+    {
+        _settings.BrowserKeys.Clear();
+        _settings.Save();
+        ShowBrowsers();
     }
 
     // ───────────── Aplicativo ─────────────
@@ -58,6 +81,7 @@ public partial class SecurityView : UserControl
     /// <summary>Recarrega status do 2FA e aparelhos (chamado ao abrir a página).</summary>
     public async void Refresh()
     {
+        ShowBrowsers();
         await Call(async () =>
         {
             var account = await _session.Api.GetAccountAsync();

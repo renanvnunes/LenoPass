@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:views="using:LenoPass.Views"
              x:Class="LenoPass.Views.MainView">
+  <Panel>
   <DockPanel>
     <!-- Nova versão disponível: aparece em qualquer tela (login ou cofre) -->
     <Border DockPanel.Dock="Top" Name="UpdateBanner" Classes="reveal" IsVisible="False"
@@ -18,4 +19,28 @@
     </Border>
     <ContentControl Name="Host" />
   </DockPanel>
+
+  <!-- Extensão do navegador pedindo para conectar -->
+  <Border Name="PairOverlay" Background="#99000000" CornerRadius="12" IsVisible="False">
+    <Border Classes="card reveal" MaxWidth="420" Margin="24" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+            Background="{DynamicResource AppPanelBrush}" BoxShadow="0 12 40 0 #66000000">
+      <StackPanel Spacing="16">
+        <Border Classes="logo" Width="44" Height="44" HorizontalAlignment="Left">
+          <views:Icon Data="{StaticResource IconGlobe}" Size="20" />
+        </Border>
+        <StackPanel Spacing="6">
+          <TextBlock Name="PairTitle" Text="Conectar navegador?" FontSize="17" FontWeight="SemiBold" />
+          <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                     Text="A extensão do LenoPass quer acessar seu cofre. Só permita se o código abaixo for o mesmo que aparece na extensão." />
+        </StackPanel>
+        <TextBlock Name="PairCode" FontSize="30" FontWeight="SemiBold" LetterSpacing="6" HorizontalAlignment="Center"
+                   FontFamily="{StaticResource AppMonoFont}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Name="PairDenyButton" Classes="ghost" Content="Recusar" Click="OnPairDeny" />
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Permitir" Click="OnPairAllow" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+  </Panel>
 </UserControl>

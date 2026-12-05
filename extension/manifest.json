@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "LenoPass",
+  "version": "0.4.0",
+  "description": "Preenche logins do seu cofre LenoPass. Precisa do app LenoPass desktop aberto.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAk99xcsPwP3685Q71sNZpWlmca2cV1CP1HGxTbxEtQ2n13V4wpaIK2Fh9t1mcsDglvNCn69QDcsHNu0ToqzcXZvGlNZ8bB3L7iNOKuE0YPwIt7RlFmqMqXrAQ004/WhpVtg3oW+uLt/KDvAqYMyDj6vivy4S4Toi92nT8tNqp0LBw9pbnFaEYupUYQ/HKCeCOOvvyaffHr6kmCMBJTIeEgYo01r4goG4QQn7vXpdjB02rb4eaKJ+LsHGOHSQOvbmcCWyOo2RkIdu2mH7ZCnxPDKhbccvNYI2J0wR5/hTZEhOgWM+swQzXPoBU3GBtVGh5Ac6S0eHYXnS8B9fXNKjZywIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["nativeMessaging", "activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LenoPass",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+L", "mac": "Command+Shift+L" },
+      "description": "Abrir o LenoPass"
+    }
+  }
+}

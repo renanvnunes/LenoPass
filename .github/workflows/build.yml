@@ -96,6 +96,15 @@ jobs:
           path: artifacts
           merge-multiple: true
 
+      - name: Empacotar extensão do navegador
+        if: steps.version.outputs.new == 'true'
+        run: |
+          VERSION="${{ steps.version.outputs.tag }}"
+          VERSION="${VERSION#v}"
+          # A versão da extensão acompanha a do app
+          jq --arg v "$VERSION" '.version = $v' extension/manifest.json > manifest.tmp && mv manifest.tmp extension/manifest.json
+          (cd extension && zip -r "../artifacts/lenopass-extension-$VERSION.zip" .)
+
       - name: Gerar SHA256SUMS
         if: steps.version.outputs.new == 'true'
         run: cd artifacts && sha256sum * > SHA256SUMS

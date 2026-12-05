@@ -12,7 +12,10 @@ public sealed class SingleInstance : IDisposable
     private readonly Socket _server;
     private readonly CancellationTokenSource _cts = new();
 
-    private static string SocketPath
+    private static string SocketPath => Path.Combine(RuntimeDir, "LenoPass.sock");
+
+    /// <summary>Pasta privada do usuário para os sockets do app (instância única e navegador).</summary>
+    public static string RuntimeDir
     {
         get
         {
@@ -30,7 +33,7 @@ public sealed class SingleInstance : IDisposable
                 }
                 catch { /* usa mesmo assim */ }
             }
-            return Path.Combine(dir, "LenoPass.sock");
+            return dir;
         }
     }
 

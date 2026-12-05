@@ -10,6 +10,13 @@ public partial class MainView : UserControl
 {
     private readonly AppSettings _settings = AppSettings.Load();
     private bool _updateDismissed;
+    private TaskCompletionSource<bool>? _pairing;
+
+    /// <summary>Configurações do app (uma instância só, para ninguém sobrescrever o que o outro salvou).</summary>
+    public AppSettings Settings => _settings;
+
+    /// <summary>Cofre aberto agora, ou null se está bloqueado.</summary>
+    public VaultSession? CurrentSession { get; private set; }
 
     public MainView()
     {
@@ -43,13 +50,40 @@ public partial class MainView : UserControl
     private void ShowVault(VaultSession session)
     {
         var vault = new VaultView(session, _settings);
+        CurrentSession = session;
         vault.Locked += () =>
         {
+            CurrentSession = null;
             session.Dispose();
             ShowLogin();
         };
         Host.Content = vault;
     }
+
+    // ───────────── Navegador ─────────────
+
+    /// <summary>Mostra o pedido de pareamento da extensão e espera o usuário (recusa sozinho em 2 min).</summary>
+    public async Task<bool> ConfirmBrowserAsync(string browser, string code)
+    {
+        _pairing?.TrySetResult(false);
+        var pairing = _pairing = new TaskCompletionSource<bool>();
+        PairTitle.Text = $"Conectar {browser}?";
+        PairCode.Text = $"{code[..3]} {code[3..]}";
+        PairOverlay.IsVisible = true;
+        PairDenyButton.Focus(); // Enter por engano recusa
+
+        var timeout = Task.Delay(TimeSpan.FromMinutes(2));
+        var allowed = await Task.WhenAny(pairing.Task, timeout) == pairing.Task && pairing.Task.Result;
+        if (_pairing == pairing)
+        {
+            PairOverlay.IsVisible = false;
+            _pairing = null;
+        }
+        return allowed;
+    }
+
+    private void OnPairAllow(object? sender, RoutedEventArgs e) => _pairing?.TrySetResult(true);
+    private void OnPairDeny(object? sender, RoutedEventArgs e) => _pairing?.TrySetResult(false);
 
     // ───────────── Atualização ─────────────
 

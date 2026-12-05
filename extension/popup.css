@@ -1,0 +1,63 @@
+:root {
+  --bg: #181818; --panel: #1e1e1e; --surface: #222; --hover: #2a2a2a; --border: #2e2e2e;
+  --text: #ececf1; --muted: #8e8e99; --accent: #a78bfa; --accent-hover: #b9a2fb;
+  --accent-weak: #a78bfa1f; --accent-text: #c4b5fd; --on-accent: #17131f; --danger: #f87171;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; width: 360px; min-height: 120px; background: var(--bg); color: var(--text);
+  font: 13px/1.4 Inter, "Segoe UI", system-ui, sans-serif;
+}
+header { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; }
+.logo { width: 32px; height: 32px; border-radius: 9px; overflow: hidden; flex: none; }
+.logo img { width: 100%; height: 100%; display: block; }
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand strong { font-size: 14px; }
+.muted { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+main { padding: 0 14px 14px; }
+
+.message { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.message h1 { font-size: 15px; margin: 0 0 6px; }
+.message p { margin: 0; color: var(--muted); }
+.code { font: 600 28px/1 ui-monospace, "Cascadia Code", monospace; letter-spacing: 6px; text-align: center; margin: 16px 0 4px; color: var(--accent-text); }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+
+button {
+  font: inherit; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer;
+  background: var(--surface); color: var(--text); transition: background .15s;
+}
+button:hover { background: var(--hover); }
+button.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primary:hover { background: var(--accent-hover); }
+button.icon { padding: 6px; width: 30px; height: 30px; display: grid; place-items: center; background: transparent; color: var(--muted); }
+button.icon:hover { background: var(--hover); color: var(--text); }
+button svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+input[type=search] {
+  width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid transparent;
+  border-radius: 10px; padding: 9px 12px; outline: none; margin-bottom: 10px; transition: border-color .15s;
+}
+input[type=search]:focus { border-color: var(--accent); }
+.section { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin: 4px 2px 6px; }
+
+ul { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; }
+li { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; }
+li:hover, li.active { background: var(--hover); }
+li.fillable { cursor: pointer; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 9px; flex: none; display: grid; place-items: center;
+  background: var(--accent-weak); color: var(--accent-text); font-weight: 600;
+}
+.avatar.icon { background: #f4f4f6; padding: 6px; }
+.avatar img { width: 100%; height: 100%; display: block; }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.info strong { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-actions { display: flex; gap: 2px; flex: none; }
+.empty { color: var(--muted); text-align: center; padding: 18px 8px; }
+
+#toast {
+  position: fixed; left: 14px; right: 14px; bottom: 12px; padding: 9px 12px; border-radius: 10px;
+  background: var(--panel); border: 1px solid var(--border); text-align: center; animation: fade .15s ease-out;
+}
+#toast.error { color: var(--danger); }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } }
