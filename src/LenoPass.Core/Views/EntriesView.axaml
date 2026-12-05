@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LenoPass.Views"
+             xmlns:models="using:LenoPass.Models"
+             x:Class="LenoPass.Views.EntriesView">
+
+  <UserControl.Styles>
+    <!-- Botão de ícone pequeno dentro de um campo (copiar, mostrar, gerar) -->
+    <Style Selector="Button.inner, ToggleButton.inner">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.inner:pointerover /template/ ContentPresenter, ToggleButton.inner:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.inner:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Foreground" Value="{DynamicResource AppDangerBrush}" />
+    </Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AppDangerHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AppDangerBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*" Margin="24,24,24,16">
+
+    <!-- Cabeçalho -->
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,18">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Cofre" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Name="CountText" Classes="muted" FontSize="13" />
+      </StackPanel>
+      <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" VerticalAlignment="Center"
+              ToolTip.Tip="Nova entrada (Ctrl+N)" Click="OnNew">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <views:Icon Data="{StaticResource IconPlus}" Size="16" StrokeThickness="2.2" />
+          <TextBlock Text="Nova" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <Grid Grid.Row="1" Name="Body" ColumnDefinitions="300,*">
+
+      <!-- Lista -->
+      <DockPanel Name="ListPane">
+        <TextBox DockPanel.Dock="Top" Name="SearchBox" PlaceholderText="Buscar (Ctrl+F)" MinHeight="40" Margin="0,0,0,10">
+          <TextBox.InnerLeftContent>
+            <views:Icon Data="{StaticResource IconSearch}" Size="16" Margin="12,0,2,0"
+                        Foreground="{DynamicResource AppTextMutedBrush}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <Panel>
+          <ListBox Name="EntryList" Classes="entries" SelectionChanged="OnSelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="models:VaultEntry">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Classes="avatar">
+                    <TextBlock Text="{Binding Initial}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DisplayTitle}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Username}" Classes="muted" TextTrimming="CharacterEllipsis"
+                               IsVisible="{Binding Username, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Name="EmptyListText" Classes="muted" FontSize="13" TextAlignment="Center" TextWrapping="Wrap"
+                     Margin="16,40" IsVisible="False" />
+        </Panel>
+      </DockPanel>
+
+      <!-- Detalhe -->
+      <Panel Grid.Column="1" Name="DetailPane" Margin="16,0,0,0">
+
+        <!-- Nada selecionado -->
+        <StackPanel Name="EmptyDetail" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+          <Border Width="48" Height="48" CornerRadius="14" Background="{DynamicResource AppSurfaceBrush}"
+                  HorizontalAlignment="Center">
+            <views:Icon Data="{StaticResource IconKey}" Size="22" Foreground="{DynamicResource AppTextMutedBrush}" />
+          </Border>
+          <TextBlock Classes="muted" FontSize="13" Text="Selecione um item ou crie um novo" />
+        </StackPanel>
+
+        <Border Name="Editor" Classes="card" IsVisible="False">
+          <DockPanel>
+            <!-- Rodapé -->
+            <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" CornerRadius="0" Padding="16,12">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Name="DeleteButton" Classes="ghost danger" Click="OnDelete">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <views:Icon Data="{StaticResource IconTrash}" Size="16" />
+                    <TextBlock Text="Excluir" />
+                  </StackPanel>
+                </Button>
+                <TextBlock Grid.Column="1" Name="StatusText" Classes="muted" FontSize="12" Margin="12,0"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <Button Grid.Column="2" Name="SaveButton" Theme="{DynamicResource SolidButton}" Classes="Primary"
+                        Content="Salvar" ToolTip.Tip="Salvar (Ctrl+S)" Click="OnSave" />
+              </Grid>
+            </Border>
+
+            <ScrollViewer>
+              <StackPanel Margin="20" Spacing="16">
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                  <Button Name="BackButton" Classes="ghost icon" Margin="0,0,8,0" IsVisible="False"
+                          ToolTip.Tip="Voltar" Click="OnBack">
+                    <views:Icon Data="{StaticResource IconArrowLeft}" />
+                  </Button>
+                  <Border Grid.Column="1" Classes="avatar" Width="44" Height="44" CornerRadius="12">
+                    <TextBlock Name="EditorInitial" FontSize="18" />
+                  </Border>
+                  <TextBox Grid.Column="2" Name="TitleBox" Classes="bare" PlaceholderText="Título"
+                           FontSize="18" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </Grid>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Usuário" />
+                  <TextBox Name="UsernameBox" MinHeight="40">
+                    <TextBox.InnerRightContent>
+                      <Button Classes="inner" Margin="0,0,4,0" ToolTip.Tip="Copiar usuário" Click="OnCopyUsername">
+                        <views:Icon Data="{StaticResource IconCopy}" Size="16" />
+                      </Button>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Senha" />
+                  <TextBox Name="PasswordBox" PasswordChar="•" MinHeight="40" FontFamily="{StaticResource AppMonoFont}">
+                    <TextBox.InnerRightContent>
+                      <StackPanel Orientation="Horizontal" Margin="0,0,4,0">
+                        <ToggleButton Name="RevealButton" Classes="inner" ToolTip.Tip="Mostrar" IsCheckedChanged="OnRevealChanged">
+                          <views:Icon Name="RevealIcon" Data="{StaticResource IconEye}" Size="16" />
+                        </ToggleButton>
+                        <Button Classes="inner" ToolTip.Tip="Gerar senha forte" Click="OnGenerate">
+                          <views:Icon Data="{StaticResource IconRefresh}" Size="16" />
+                        </Button>
+                        <Button Classes="inner" ToolTip.Tip="Copiar senha" Click="OnCopyPassword">
+                          <views:Icon Data="{StaticResource IconCopy}" Size="16" />
+                        </Button>
+                      </StackPanel>
+                    </TextBox.InnerRightContent>
+                  </TextBox>
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Site" />
+                  <TextBox Name="UrlBox" PlaceholderText="https://" MinHeight="40">
+                    <TextBox.InnerLeftContent>
+                      <views:Icon Data="{StaticResource IconGlobe}" Size="16" Margin="12,0,2,0"
+                                  Foreground="{DynamicResource AppTextMutedBrush}" />
+                    </TextBox.InnerLeftContent>
+                  </TextBox>
+                </StackPanel>
+
+                <StackPanel>
+                  <TextBlock Classes="label" Text="Notas" />
+                  <TextBox Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+      </Panel>
+    </Grid>
+  </Grid>
+</UserControl>

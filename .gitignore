@@ -1,0 +1,24 @@
+# Build
+bin/
+obj/
+publish/
+dist/
+
+# Servidor (banco local de desenvolvimento)
+src/LenoPass.Server/data/
+
+# Chave de assinatura do APK
+*.keystore
+*.jks
+
+# IDE / local
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db

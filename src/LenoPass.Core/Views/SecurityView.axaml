@@ -1,0 +1,143 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LenoPass.Views"
+             x:Class="LenoPass.Views.SecurityView">
+
+  <UserControl.Styles>
+    <Style Selector="Border.status">
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="Border.status > TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Border.status.on">
+      <Setter Property="Background" Value="#1F6EE7B7" />
+    </Style>
+    <Style Selector="Border.status.on > TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource AppSuccessBrush}" />
+    </Style>
+    <Style Selector="Border.code">
+      <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel MaxWidth="680" Margin="28,28,28,24" Spacing="16">
+
+      <StackPanel Spacing="4" Margin="0,0,0,4">
+        <TextBlock Text="Segurança" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Classes="muted" FontSize="13" Text="Verificação em duas etapas, senha mestra e aparelhos conectados." />
+      </StackPanel>
+
+      <TextBlock Name="PageError" Classes="error" IsVisible="False" />
+
+      <!-- 2FA -->
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="4">
+              <TextBlock Text="Verificação em duas etapas" FontSize="15" FontWeight="SemiBold" />
+              <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                         Text="Novos aparelhos pedem, além da senha, o código do seu app autenticador." />
+            </StackPanel>
+            <Border Grid.Column="1" Name="TotpStatus" Classes="status" Margin="12,0,0,0">
+              <TextBlock Name="TotpStatusText" Text="Desativada" />
+            </Border>
+          </Grid>
+
+          <TextBlock Name="RecoveryLeftText" Classes="muted" IsVisible="False" />
+
+          <Button Name="TotpSetupButton" HorizontalAlignment="Left" Content="Ativar" Click="OnSetupTotp" />
+
+          <!-- Configuração: chave + código -->
+          <StackPanel Name="TotpSetupPanel" Spacing="12" IsVisible="False">
+            <TextBlock TextWrapping="Wrap" FontSize="13"
+                       Text="1. No app autenticador (Aegis, Google Authenticator), adicione uma conta com esta chave:" />
+            <Grid ColumnDefinitions="*,Auto">
+              <Border Classes="code" Margin="0">
+                <SelectableTextBlock Name="TotpSecretText" FontFamily="{StaticResource AppMonoFont}" TextWrapping="Wrap" />
+              </Border>
+              <Button Grid.Column="1" Classes="ghost icon" Margin="8,0,0,0" ToolTip.Tip="Copiar chave" Click="OnCopySecret">
+                <views:Icon Data="{StaticResource IconCopy}" Size="16" />
+              </Button>
+            </Grid>
+            <TextBlock TextWrapping="Wrap" FontSize="13" Text="2. Digite o código de 6 dígitos que o app mostrar:" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBox Name="TotpCodeBox" Width="160" MinHeight="40" MaxLength="6" PlaceholderText="000000"
+                       FontFamily="{StaticResource AppMonoFont}" />
+              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Confirmar" Click="OnEnableTotp" />
+              <Button Classes="ghost" Content="Cancelar" Click="OnCancelTotp" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Códigos de recuperação, mostrados uma vez -->
+          <Border Name="RecoveryPanel" Background="{DynamicResource AppAccentWeakBrush}" Padding="16" IsVisible="False">
+            <StackPanel Spacing="10">
+              <TextBlock FontWeight="SemiBold" Text="Guarde seus códigos de recuperação" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="13"
+                         Text="Se perder o celular, cada código substitui o do autenticador em um login. Eles aparecem só agora: anote ou guarde fora deste cofre." />
+              <WrapPanel Name="RecoveryCodes" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Copiar todos" Click="OnCopyRecovery" />
+                <Button Classes="ghost" Content="Já guardei" Click="OnHideRecovery" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Name="TotpMessage" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+        </StackPanel>
+      </Border>
+
+      <!-- Senha mestra -->
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Senha mestra" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                       Text="Ao trocar, o cofre é recifrado e os outros aparelhos precisam entrar com a senha nova." />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="label" Text="Senha atual" />
+            <TextBox Name="CurrentPasswordBox" PasswordChar="•" MinHeight="40" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,12,*">
+            <StackPanel>
+              <TextBlock Classes="label" Text="Nova senha" />
+              <TextBox Name="NewPasswordBox" PasswordChar="•" MinHeight="40" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Classes="label" Text="Repita a nova senha" />
+              <TextBox Name="ConfirmPasswordBox" PasswordChar="•" MinHeight="40" />
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Name="PasswordMessage" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Name="ChangePasswordButton" Content="Trocar senha" Margin="12,0,0,0"
+                    Click="OnChangePassword" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Aparelhos -->
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Aparelhos" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                       Text="Onde sua conta está conectada. Remover um aparelho encerra a sessão dele e pede senha e 2FA no próximo acesso." />
+          </StackPanel>
+          <StackPanel Name="DeviceList" Spacing="4" />
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

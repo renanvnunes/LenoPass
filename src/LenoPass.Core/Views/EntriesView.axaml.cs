@@ -1,0 +1,221 @@
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using LenoPass.Api;
+using LenoPass.Models;
+using LenoPass.Services;
+
+namespace LenoPass.Views;
+
+/// <summary>Página Cofre: lista com busca e edição da entrada escolhida.</summary>
+public partial class EntriesView : UserControl
+{
+    // Abaixo disso mostra só a lista ou só a entrada (celular, janela estreita)
+    private const double NarrowWidth = 720;
+
+    private readonly VaultSession _session;
+    private VaultEntry? _editing;
+    private bool _narrow;
+
+    public event Action? SessionExpired;
+
+    public EntriesView(VaultSession session)
+    {
+        _session = session;
+        InitializeComponent();
+        SearchBox.TextChanged += (_, _) => RefreshList();
+        TitleBox.TextChanged += (_, _) =>
+            EditorInitial.Text = string.IsNullOrWhiteSpace(TitleBox.Text) ? "?" : TitleBox.Text.Trim()[..1].ToUpperInvariant();
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
+        SizeChanged += (_, e) => SetNarrow(e.NewSize.Width < NarrowWidth);
+        RefreshList();
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.Control) return;
+        switch (e.Key)
+        {
+            case Key.F: SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; break;
+            case Key.N: OnNew(null, new RoutedEventArgs()); e.Handled = true; break;
+            case Key.S when Editor.IsVisible: OnSave(null, new RoutedEventArgs()); e.Handled = true; break;
+        }
+    }
+
+    // ───────────── Layout ─────────────
+
+    private void SetNarrow(bool narrow)
+    {
+        if (_narrow == narrow) return;
+        _narrow = narrow;
+        Body.ColumnDefinitions[0].Width = narrow ? new GridLength(1, GridUnitType.Star) : new GridLength(300);
+        Body.ColumnDefinitions[1].Width = narrow ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        UpdatePanes();
+    }
+
+    /// <summary>Na tela estreita, a entrada aberta ocupa o lugar da lista.</summary>
+    private void UpdatePanes()
+    {
+        var showDetail = _narrow && _editing is not null;
+        Grid.SetColumn(DetailPane, showDetail ? 0 : 1);
+        ListPane.IsVisible = !showDetail;
+        DetailPane.IsVisible = !_narrow || showDetail;
+        DetailPane.Margin = _narrow ? new Avalonia.Thickness(0) : new Avalonia.Thickness(16, 0, 0, 0);
+        BackButton.IsVisible = _narrow;
+    }
+
+    private void OnBack(object? sender, RoutedEventArgs e) => CloseEditor();
+
+    // ───────────── Lista ─────────────
+
+    private void RefreshList()
+    {
+        var query = SearchBox.Text?.Trim() ?? "";
+        var items = _session.Data.Entries
+            .Where(x => query == "" ||
+                        x.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                        x.Username.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                        x.Url.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(x => x.DisplayTitle, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        EntryList.ItemsSource = items;
+        EntryList.SelectedItem = _editing is not null && items.Contains(_editing) ? _editing : null;
+
+        var total = _session.Data.Entries.Count;
+        CountText.Text = total == 1 ? "1 item" : $"{total} itens";
+        EmptyListText.IsVisible = items.Count == 0;
+        EmptyListText.Text = total == 0 ? "Seu cofre está vazio.\nClique em Nova para guardar a primeira senha." : "Nada encontrado.";
+    }
+
+    private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (EntryList.SelectedItem is VaultEntry entry && entry != _editing) Edit(entry);
+    }
+
+    private void OnNew(object? sender, RoutedEventArgs e)
+    {
+        EntryList.SelectedItem = null;
+        Edit(new VaultEntry());
+        TitleBox.Focus();
+    }
+
+    private void Edit(VaultEntry entry)
+    {
+        _editing = entry;
+        TitleBox.Text = entry.Title;
+        UsernameBox.Text = entry.Username;
+        PasswordBox.Text = entry.Password;
+        UrlBox.Text = entry.Url;
+        NotesBox.Text = entry.Notes;
+        RevealButton.IsChecked = false;
+        StatusText.Text = "";
+        DeleteButton.IsVisible = _session.Data.Entries.Contains(entry);
+        EmptyDetail.IsVisible = false;
+        Editor.IsVisible = true;
+        UpdatePanes();
+    }
+
+    private void CloseEditor()
+    {
+        _editing = null;
+        EntryList.SelectedItem = null;
+        Editor.IsVisible = false;
+        EmptyDetail.IsVisible = true;
+        UpdatePanes();
+    }
+
+    // ───────────── Edição ─────────────
+
+    private async void OnSave(object? sender, RoutedEventArgs e)
+    {
+        if (_editing is null) return;
+        _editing.Title = TitleBox.Text?.Trim() ?? "";
+        _editing.Username = UsernameBox.Text ?? "";
+        _editing.Password = PasswordBox.Text ?? "";
+        _editing.Url = UrlBox.Text?.Trim() ?? "";
+        _editing.Notes = NotesBox.Text ?? "";
+        _editing.Updated = DateTimeOffset.UtcNow;
+        if (!_session.Data.Entries.Contains(_editing))
+            _session.Data.Entries.Add(_editing);
+
+        if (await SaveVault())
+        {
+            StatusText.Text = "Salvo";
+            DeleteButton.IsVisible = true;
+            RefreshList();
+        }
+    }
+
+    private async void OnDelete(object? sender, RoutedEventArgs e)
+    {
+        if (_editing is null) return;
+        _session.Data.Entries.Remove(_editing);
+        if (await SaveVault())
+        {
+            CloseEditor();
+            RefreshList();
+        }
+    }
+
+    /// <returns>true se o servidor aceitou.</returns>
+    private async Task<bool> SaveVault()
+    {
+        SaveButton.IsEnabled = false;
+        try
+        {
+            await _session.SaveAsync();
+            return true;
+        }
+        catch (ApiException ex) when (ex.Code == ApiErrors.Conflict)
+        {
+            // Outro aparelho salvou antes: recarrega para não sobrescrever (a alteração local se perde)
+            await _session.ReloadAsync();
+            CloseEditor();
+            RefreshList();
+            CountText.Text = "O cofre mudou em outro aparelho e foi recarregado. Refaça a alteração.";
+        }
+        catch (ApiException ex) when (ex.Status == HttpStatusCode.Unauthorized)
+        {
+            SessionExpired?.Invoke();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            StatusText.Text = "Sem conexão: não salvou";
+        }
+        finally
+        {
+            SaveButton.IsEnabled = true;
+        }
+        return false;
+    }
+
+    private void OnRevealChanged(object? sender, RoutedEventArgs e)
+    {
+        var reveal = RevealButton.IsChecked == true;
+        PasswordBox.PasswordChar = reveal ? '\0' : '•';
+        RevealIcon.Data = AppResources.Icon(reveal ? "IconEyeOff" : "IconEye");
+    }
+
+    private void OnGenerate(object? sender, RoutedEventArgs e)
+    {
+        const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*-_=+?";
+        PasswordBox.Text = RandomNumberGenerator.GetString(chars, 20);
+        RevealButton.IsChecked = true;
+    }
+
+    private async void OnCopyUsername(object? sender, RoutedEventArgs e)
+    {
+        if (await SecureClipboard.CopyAsync(this, UsernameBox.Text, sensitive: false))
+            StatusText.Text = "Usuário copiado";
+    }
+
+    private async void OnCopyPassword(object? sender, RoutedEventArgs e)
+    {
+        if (await SecureClipboard.CopyAsync(this, PasswordBox.Text, sensitive: true))
+            StatusText.Text = $"Senha copiada (some em {SecureClipboard.ClearAfter.TotalSeconds:0} s)";
+    }
+}

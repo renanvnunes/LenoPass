@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LenoPass.Views"
+             x:Class="LenoPass.Views.VaultView">
+
+  <UserControl.Styles>
+    <!-- Janela estreita: barra lateral só com ícones -->
+    <Style Selector="DockPanel.compact :is(Control).nav-label">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="DockPanel.compact Button.nav">
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="Auto,*">
+
+    <!-- Barra lateral -->
+    <DockPanel Name="Sidebar" Width="208" Margin="10,4,10,12">
+      <StackPanel DockPanel.Dock="Bottom">
+        <Button Classes="nav" ToolTip.Tip="Bloquear (Ctrl+L)" Click="OnLock">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <views:Icon Data="{StaticResource IconLock}" />
+            <TextBlock Classes="nav-label" Text="Bloquear" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel Classes="nav-label" Orientation="Horizontal" Spacing="8" Margin="12,8,0,0">
+          <Ellipse Width="6" Height="6" Fill="{DynamicResource AppSuccessBrush}" VerticalAlignment="Center" />
+          <TextBlock Name="AccountLabel" Classes="muted" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel>
+        <Button Name="EntriesNav" Classes="nav selected" ToolTip.Tip="Cofre" Click="OnShowEntries">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <views:Icon Data="{StaticResource IconKey}" />
+            <TextBlock Classes="nav-label" Text="Cofre" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Name="SecurityNav" Classes="nav" ToolTip.Tip="Segurança" Click="OnShowSecurity">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <views:Icon Data="{StaticResource IconShield}" />
+            <TextBlock Classes="nav-label" Text="Segurança" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- Conteúdo -->
+    <Border Grid.Column="1" Classes="panel" Margin="0,0,8,8">
+      <Panel Name="Pages" />
+    </Border>
+
+  </Grid>
+</UserControl>

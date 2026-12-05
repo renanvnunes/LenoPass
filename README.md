@@ -1,0 +1,60 @@
+# LenoPass
+
+Gerenciador de senhas próprio: app desktop (Linux e Windows) e Android, sincronizando com uma API na sua VPS.
+
+Feito com [Avalonia](https://avaloniaui.net/) e .NET 10.
+
+## Como funciona
+
+- A senha mestra passa pelo Argon2id e gera duas chaves: uma de **login**, enviada ao servidor, e uma de **criptografia**, que nunca sai do aparelho.
+- O cofre é cifrado com AES-256-GCM no aparelho. O servidor só guarda o arquivo cifrado e não consegue ler as senhas.
+- **2FA opcional:** o primeiro login num aparelho pede o código do app autenticador. Os logins seguintes nesse aparelho não pedem. Ao ativar, o app mostra 8 códigos de recuperação para o caso de perder o celular.
+- **Aparelhos:** a página Segurança lista onde a conta está conectada e permite remover um aparelho. Trocar a senha mestra recifra o cofre e desconecta os outros aparelhos.
+
+## Estrutura
+
+```
+src/LenoPass.Shared/    criptografia, TOTP e contrato da API (sem UI)
+src/LenoPass.Core/      telas e serviços compartilhados (desktop + Android)
+src/LenoPass/           app desktop
+src/LenoPass.Android/   APK (instalado direto, sem Play Store)
+src/LenoPass.Server/    API da VPS (SQLite)
+tests/LenoPass.Tests/   testes da criptografia e do TOTP
+```
+
+## Desenvolvimento
+
+Requer o SDK do .NET 10.
+
+```bash
+# Servidor local (a pasta data/ guarda o banco)
+LENOPASS_AllowRegister=true ASPNETCORE_URLS=http://127.0.0.1:5080 \
+  dotnet run --project src/LenoPass.Server
+
+# App desktop (servidor: http://127.0.0.1:5080)
+dotnet run --project src/LenoPass
+
+# Testes
+dotnet test
+```
+
+## Servidor na VPS
+
+```bash
+dotnet publish src/LenoPass.Server -c Release -r linux-x64 -o publish
+```
+
+Copie `publish/LenoPass.Server` e `libe_sqlite3.so` para a VPS e rode como serviço systemd com estas variáveis:
+
+| Variável | Uso |
+|---|---|
+| `ASPNETCORE_URLS=http://127.0.0.1:5080` | Escuta só local. O HTTPS fica no Caddy ou nginx na frente. |
+| `LENOPASS_DataDir=/var/lib/lenopass` | Pasta do banco. É ela que precisa de backup. |
+| `LENOPASS_AllowRegister=true` | Libera a criação de contas. Desligue depois de criar a sua. |
+| `LENOPASS_AuthRateLimit=10` | Tentativas de login por minuto e por IP (padrão: 10). |
+
+O app só aceita servidores com HTTPS (exceto `localhost`).
+
+## Licença
+
+[MIT](LICENSE) © 2026 Renan Nunes

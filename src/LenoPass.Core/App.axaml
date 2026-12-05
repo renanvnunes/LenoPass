@@ -1,0 +1,448 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:semi="https://irihi.tech/semi"
+             xmlns:views="using:LenoPass.Views"
+             x:Class="LenoPass.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- Switched at runtime by the theme option in Settings; reference these with DynamicResource -->
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://LenoPass.Core/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Entry ids (#128) and durations; falls back to whatever monospace the system has -->
+            <FontFamily x:Key="AppMonoFont">JetBrains Mono, Cascadia Mono, DejaVu Sans Mono, Consolas, monospace</FontFamily>
+            <!-- "Grafite e lavanda": neutral grays and one soft purple accent -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#181818" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#1E1E1E" />
+                    <SolidColorBrush x:Key="AppPanelBorderBrush" Color="#24242A" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#222222" />
+                    <SolidColorBrush x:Key="AppSurfaceHoverBrush" Color="#2A2A2A" />
+                    <SolidColorBrush x:Key="AppNavSelectedBrush" Color="#262626" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#2A2A31" />
+                    <SolidColorBrush x:Key="AppBorderStrongBrush" Color="#34343C" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#A78BFA" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#B9A2FB" />
+                    <SolidColorBrush x:Key="AppAccentWeakBrush" Color="#1FA78BFA" />
+                    <SolidColorBrush x:Key="AppAccentTextBrush" Color="#C4B5FD" />
+                    <SolidColorBrush x:Key="AppOnAccentBrush" Color="#17131F" />
+                    <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="#ECECF1" />
+                    <SolidColorBrush x:Key="AppContentTextBrush" Color="#D4D4DB" />
+                    <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#A1A1AA" />
+                    <SolidColorBrush x:Key="AppTextMutedBrush" Color="#8E8E99" />
+                    <SolidColorBrush x:Key="AppDangerBrush" Color="#F87171" />
+                    <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#5A2A2E" />
+                    <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#2A1719" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#FBBF24" />
+                    <SolidColorBrush x:Key="AppSuccessBrush" Color="#6EE7B7" />
+                    <SolidColorBrush x:Key="AppTagBackgroundBrush" Color="#1FA78BFA" />
+                    <SolidColorBrush x:Key="AppTagBorderBrush" Color="#33A78BFA" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#EEEEF3" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#F6F6F9" />
+                    <SolidColorBrush x:Key="AppPanelBorderBrush" Color="#E6E6EB" />
+                    <SolidColorBrush x:Key="AppSurfaceBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppSurfaceHoverBrush" Color="#F2F2F6" />
+                    <SolidColorBrush x:Key="AppNavSelectedBrush" Color="#E7E7EC" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#E2E2E8" />
+                    <SolidColorBrush x:Key="AppBorderStrongBrush" Color="#D4D4DC" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#6E4FD8" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#5F42C4" />
+                    <SolidColorBrush x:Key="AppAccentWeakBrush" Color="#1A6E4FD8" />
+                    <SolidColorBrush x:Key="AppAccentTextBrush" Color="#5B3FC4" />
+                    <SolidColorBrush x:Key="AppOnAccentBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="#17171C" />
+                    <SolidColorBrush x:Key="AppContentTextBrush" Color="#3F3F46" />
+                    <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#52525B" />
+                    <SolidColorBrush x:Key="AppTextMutedBrush" Color="#63636E" />
+                    <SolidColorBrush x:Key="AppDangerBrush" Color="#DC2626" />
+                    <SolidColorBrush x:Key="AppDangerBorderBrush" Color="#F5C2C2" />
+                    <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#FDECEC" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#B45309" />
+                    <SolidColorBrush x:Key="AppSuccessBrush" Color="#15803D" />
+                    <SolidColorBrush x:Key="AppTagBackgroundBrush" Color="#1A6E4FD8" />
+                    <SolidColorBrush x:Key="AppTagBorderBrush" Color="#336E4FD8" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <semi:SemiTheme Locale="en-US" />
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+            <Setter Property="FontFamily" Value="Inter" />
+        </Style>
+
+        <!-- Rounder corners than Semi's defaults; declared before the specific button styles
+             (title bar, audio player) so those keep their own shapes -->
+        <Style Selector="Button, ToggleButton, ComboBox, TextBox, AutoCompleteBox">
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+        <!-- Recording: the mic button pulses in red while listening -->
+        <Style Selector="Button.recording">
+            <Setter Property="Foreground" Value="{DynamicResource AppDangerBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+            <Style.Animations>
+                <Animation Duration="0:0:1.2" IterationCount="INFINITE" Easing="SineEaseInOut">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.55" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <!-- List row: flat until hovered; fades and slides in -->
+        <Style Selector="Button.row">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Style.Animations>
+                <Animation Duration="0:0:0.28" Easing="CubicEaseOut" FillMode="Backward">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="TranslateTransform.Y" Value="8" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="TranslateTransform.Y" Value="0" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <!-- List-like buttons read as content, not as Semi actions (purple, semibold) -->
+        <Style Selector="Button.row, Button.question">
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+            <Setter Property="FontWeight" Value="Normal" />
+        </Style>
+
+        <!-- Tabs: aligned with the 16px content margin and spaced apart (Semi packs them edge to edge) -->
+        <Style Selector="TabItem">
+            <Setter Property="Margin" Value="0,0,20,0" />
+            <Setter Property="Padding" Value="4,10" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style Selector="TabItem:nth-child(1)">
+            <Setter Property="Margin" Value="16,0,20,0" />
+        </Style>
+
+        <!-- Semi centers text vertically; multi-line boxes read better from the top -->
+        <Style Selector="TextBox[AcceptsReturn=True]">
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+
+        <Style Selector="Button.row:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+        </Style>
+
+        <Style Selector="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+
+        <Style Selector="Border.window-shadow">
+            <!-- No drawn shadow: the margin it needed showed up as a gray box on some compositors (Zorin).
+                 The window-frame hairline is the only edge. -->
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+
+        <!-- Windows fade in and settle from a slightly smaller scale -->
+        <Style Selector="Border.window-shadow">
+            <Style.Animations>
+                <Animation Duration="0:0:0.22" Easing="CubicEaseOut" FillMode="Backward">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="0.96" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="0.96" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                        <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                        <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <Style Selector="Border.window-frame">
+            <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppPanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+
+        <Style Selector="Button.titlebar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <!-- The window opens with focus here; the keyboard ring read as a stray outline -->
+            <Setter Property="FocusAdorner" Value="{x:Null}" />
+        </Style>
+        <Style Selector="Button.titlebar:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.titlebar.close:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#E5484D" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <Style Selector="ScrollViewer">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- Entry id badge (#42) shown on rows and in the detail window -->
+        <Style Selector="Border.id-badge">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="6,1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.id-badge > TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+        </Style>
+
+        <!-- Read-only tag chip -->
+        <Style Selector="Border.tag-chip">
+            <Setter Property="Background" Value="{DynamicResource AppTagBackgroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="Margin" Value="0,0,6,4" />
+        </Style>
+        <Style Selector="Border.tag-chip TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- Toggleable chip used as a filter -->
+        <Style Selector="ToggleButton.chip">
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontFamily" Value="Inter" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderStrongBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderStrongBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.chip:checked:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+
+        <!-- Primary (solid) buttons: dark text on the soft accent, which white text would not pass contrast on -->
+        <Style Selector="Button.Primary:not(:disabled) /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+        <Style Selector="Button.Primary">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="18,8" />
+        </Style>
+
+        <!-- Quiet text button: no fill until hovered -->
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+        </Style>
+
+        <!-- Square icon-only button (40px; give it an aria label with ToolTip.Tip / AutomationProperties.Name) -->
+        <Style Selector="Button.icon">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- Raised surface: composer, answer, settings groups -->
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+
+        <!-- Content panel inset beside the sidebar, one step lighter than the window -->
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppPanelBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+
+        <!-- Section label: small caps-like muted heading ("RECENTES") -->
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.5" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextMutedBrush}" />
+        </Style>
+
+        <!-- Chrome-less text field, for inputs that sit inside a card (the card is the field).
+             Semi restyles its border part per state, so each state is cleared here. -->
+        <Style Selector="TextBox.bare">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="TextBox.bare /template/ Border#PART_ContentPresenterBorder">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox.bare:pointerover /template/ Border#PART_ContentPresenterBorder">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="TextBox.bare:focus /template/ Border#PART_ContentPresenterBorder">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <!-- Card holding bare fields: a soft accent ring while any of them has focus -->
+        <Style Selector="Border.composer">
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Border.composer:focus-within">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="BoxShadow" Value="0 0 0 3 #26A78BFA" />
+        </Style>
+
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="{StaticResource AppMonoFont}" />
+        </Style>
+
+        <Style Selector="TextBlock.warning">
+            <Setter Property="Foreground" Value="{DynamicResource AppWarningBrush}" />
+        </Style>
+
+
+        <!-- ───────── LenoPass ───────── -->
+
+        <!-- Item da barra lateral: ícone + texto, preenchido quando selecionado (igual ao Leno) -->
+        <Style Selector="Button.nav">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.nav.selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppNavSelectedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextPrimaryBrush}" />
+        </Style>
+        <Style Selector="Button.nav.selected views|Icon">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+
+        <!-- Rótulo acima de um campo -->
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTextSecondaryBrush}" />
+            <Setter Property="Margin" Value="2,0,0,6" />
+        </Style>
+
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="{DynamicResource AppDangerBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- Ícone em quadrado arredondado com a cor de destaque (logo) -->
+        <Style Selector="Border.logo">
+            <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="CornerRadius" Value="14" />
+        </Style>
+        <Style Selector="Border.logo views|Icon">
+            <Setter Property="Foreground" Value="{DynamicResource AppOnAccentBrush}" />
+        </Style>
+
+        <!-- Inicial da entrada, no lugar do ícone do site -->
+        <Style Selector="Border.avatar">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{DynamicResource AppAccentWeakBrush}" />
+        </Style>
+        <Style Selector="Border.avatar > TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Item da lista de entradas -->
+        <Style Selector="ListBox.entries">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.entries ListBoxItem">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+
+    </Application.Styles>
+
+</Application>

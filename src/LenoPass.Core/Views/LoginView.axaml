@@ -1,0 +1,101 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:LenoPass.Views"
+             x:Class="LenoPass.Views.LoginView">
+
+  <ScrollViewer>
+    <StackPanel MaxWidth="380" Margin="24" VerticalAlignment="Center">
+
+      <!-- Marca -->
+      <Border Classes="logo" Width="52" Height="52" HorizontalAlignment="Center">
+        <views:Icon Data="{StaticResource IconLogo}" Size="26" StrokeThickness="2.2" />
+      </Border>
+      <TextBlock Text="LenoPass" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,4" />
+      <TextBlock Name="Subtitle" Classes="muted" FontSize="13" HorizontalAlignment="Center" Margin="0,0,0,24"
+                 Text="Desbloqueie seu cofre" />
+
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="14">
+
+          <!-- Conta já configurada: mostra só o resumo, com opção de trocar -->
+          <Grid Name="AccountSummary" ColumnDefinitions="Auto,*,Auto" IsVisible="False">
+            <Border Classes="avatar" Grid.Column="0">
+              <TextBlock Name="AccountInitial" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+              <TextBlock Name="AccountEmail" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Name="AccountServer" Classes="muted" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="ghost" Content="Trocar" Click="OnChangeAccount" />
+          </Grid>
+
+          <StackPanel Name="AccountFields" Spacing="14">
+            <StackPanel>
+              <TextBlock Classes="label" Text="Servidor" />
+              <TextBox Name="ServerBox" PlaceholderText="https://pass.seudominio.com" MinHeight="40">
+                <TextBox.InnerLeftContent>
+                  <views:Icon Data="{StaticResource IconGlobe}" Size="16" Margin="12,0,2,0"
+                              Foreground="{DynamicResource AppTextMutedBrush}" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Classes="label" Text="E-mail" />
+              <TextBox Name="EmailBox" PlaceholderText="voce@exemplo.com" MinHeight="40">
+                <TextBox.InnerLeftContent>
+                  <views:Icon Data="{StaticResource IconUser}" Size="16" Margin="12,0,2,0"
+                              Foreground="{DynamicResource AppTextMutedBrush}" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel>
+            <TextBlock Classes="label" Text="Senha mestra" />
+            <TextBox Name="PasswordBox" PasswordChar="•" MinHeight="40">
+              <TextBox.InnerLeftContent>
+                <views:Icon Data="{StaticResource IconKey}" Size="16" Margin="12,0,2,0"
+                            Foreground="{DynamicResource AppTextMutedBrush}" />
+              </TextBox.InnerLeftContent>
+              <TextBox.InnerRightContent>
+                <ToggleButton Name="RevealButton" Classes="ghost" Width="32" Height="32" Padding="0" Margin="0,0,4,0"
+                              Background="Transparent" BorderThickness="0" ToolTip.Tip="Mostrar senha"
+                              IsCheckedChanged="OnRevealChanged">
+                  <views:Icon Name="RevealIcon" Data="{StaticResource IconEye}" Size="16"
+                              Foreground="{DynamicResource AppTextMutedBrush}" />
+                </ToggleButton>
+              </TextBox.InnerRightContent>
+            </TextBox>
+          </StackPanel>
+
+          <StackPanel Name="TotpPanel" IsVisible="False">
+            <TextBlock Classes="label" Text="Código de verificação" />
+            <TextBox Name="TotpBox" PlaceholderText="6 dígitos ou código de recuperação" MinHeight="40" MaxLength="11">
+              <TextBox.InnerLeftContent>
+                <views:Icon Data="{StaticResource IconShield}" Size="16" Margin="12,0,2,0"
+                            Foreground="{DynamicResource AppTextMutedBrush}" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+          </StackPanel>
+
+          <TextBlock Name="StatusText" Classes="error" IsVisible="False" />
+
+          <Button Name="LoginButton" Theme="{DynamicResource SolidButton}" Classes="Primary"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="40"
+                  IsDefault="True" Click="OnLogin">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <views:Icon Name="LoginIcon" Data="{StaticResource IconLock}" Size="16" StrokeThickness="2" />
+              <TextBlock Name="LoginLabel" Text="Desbloquear" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0" Spacing="2">
+        <TextBlock Classes="muted" FontSize="13" Text="Primeira vez?" VerticalAlignment="Center" />
+        <Button Name="RegisterButton" Classes="ghost" Content="Criar conta" Padding="6,4" Click="OnRegister" />
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

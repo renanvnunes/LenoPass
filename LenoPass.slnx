@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LenoPass/LenoPass.csproj" />
+    <Project Path="src/LenoPass.Core/LenoPass.Core.csproj" />
+    <Project Path="src/LenoPass.Server/LenoPass.Server.csproj" />
+    <Project Path="src/LenoPass.Shared/LenoPass.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LenoPass.Tests/LenoPass.Tests.csproj" />
+  </Folder>
+</Solution>
