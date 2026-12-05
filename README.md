@@ -40,6 +40,15 @@ dotnet test
 
 ## Servidor na VPS
 
+### Easypanel (Docker)
+
+1. Crie um serviço **App** apontando para este repositório, com build por **Dockerfile** (o da raiz).
+2. Em **Volumes/Mounts**, monte um volume em `/data`: é onde fica o banco.
+3. Em **Domains**, configure o domínio com a porta interna `8080`. O Easypanel cuida do HTTPS.
+4. No primeiro deploy, defina `LENOPASS_AllowRegister=true`, crie sua conta pelo app e depois remova a variável.
+
+### Sem Docker
+
 ```bash
 dotnet publish src/LenoPass.Server -c Release -r linux-x64 -o publish
 ```
@@ -52,6 +61,7 @@ Copie `publish/LenoPass.Server` e `libe_sqlite3.so` para a VPS e rode como servi
 | `LENOPASS_DataDir=/var/lib/lenopass` | Pasta do banco. É ela que precisa de backup. |
 | `LENOPASS_AllowRegister=true` | Libera a criação de contas. Desligue depois de criar a sua. |
 | `LENOPASS_AuthRateLimit=10` | Tentativas de login por minuto e por IP (padrão: 10). |
+| `LENOPASS_TrustProxy=true` | Aceita o IP do cliente vindo de qualquer proxy. Já vem ligado no Dockerfile. |
 
 O app só aceita servidores com HTTPS (exceto `localhost`).
 

@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 // Configuração por variáveis de ambiente (ou appsettings.json):
 //   LENOPASS_DataDir=/var/lib/lenopass   pasta do banco (padrão: ./data)
 //   LENOPASS_AllowRegister=true          libera criar contas; desligue depois de criar a sua
+//   LENOPASS_TrustProxy=true             confia no X-Forwarded-For de qualquer proxy (container)
 //   LENOPASS_AuthRateLimit=10            tentativas de login/cadastro por minuto e por IP
 //   ASPNETCORE_URLS=http://127.0.0.1:5080 escuta só local; o HTTPS fica no proxy (Caddy/nginx)
 var builder = WebApplication.CreateSlimBuilder(args);
@@ -17,8 +18,18 @@ builder.Configuration.AddEnvironmentVariables("LENOPASS_");
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, ApiJsonContext.Default));
 
 // IP real do cliente vindo do proxy local (Caddy/nginx); sem isso o rate limit veria só 127.0.0.1
+// Em container (Easypanel/Docker) o proxy vem de outro IP da rede interna: LENOPASS_TrustProxy=true
+// aceita o cabeçalho de qualquer origem. Só use quando a porta do app não está exposta na internet.
+var trustProxy = builder.Configuration.GetValue<bool>("TrustProxy");
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
-    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+{
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    if (trustProxy)
+    {
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+    }
+});
 
 // Limita tentativas de login/cadastro por IP (contra força bruta)
 var authRateLimit = builder.Configuration.GetValue("AuthRateLimit", 10);

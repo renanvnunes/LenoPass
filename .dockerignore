@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+**/data/
+dist/
+.git/
+.idea/
+.vscode/
+src/LenoPass/
+src/LenoPass.Core/
+src/LenoPass.Android/
+tests/
