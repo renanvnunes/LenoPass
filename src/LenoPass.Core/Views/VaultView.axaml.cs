@@ -30,6 +30,7 @@ public partial class VaultView : UserControl
         _security = new SecurityView(session, settings) { IsVisible = false };
         _entries.SessionExpired += Lock;
         _security.SessionExpired += Lock;
+        _security.VaultChanged += _entries.Reload;
         Pages.Children.Add(_entries);
         Pages.Children.Add(_security);
 
@@ -83,7 +84,7 @@ public partial class VaultView : UserControl
         _idleTimer.Start();
     }
 
-    private async void Lock()
+    public async void Lock()
     {
         if (_locked) return;
         _locked = true;

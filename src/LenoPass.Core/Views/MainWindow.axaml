@@ -8,6 +8,7 @@
         WindowStartupLocation="CenterScreen"
         WindowDecorations="None"
         CanResize="True"
+        CanMaximize="False"
         Background="Transparent"
         TransparencyLevelHint="Transparent">
 
@@ -15,7 +16,7 @@
         <Border Classes="window-frame">
             <Grid RowDefinitions="40,*">
                 <views:WindowTitleBar Grid.Row="0" Title="LenoPass" />
-                <views:MainView Grid.Row="1" />
+                <views:MainView Grid.Row="1" Name="MainContent" />
             </Grid>
         </Border>
     </Border>

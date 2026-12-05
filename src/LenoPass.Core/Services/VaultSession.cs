@@ -108,6 +108,13 @@ public sealed class VaultSession : IDisposable
         Convert.ToBase64String(VaultCipher.Seal(keys.EncryptionKey,
             JsonSerializer.SerializeToUtf8Bytes(Data, VaultJsonContext.Default.VaultData)));
 
+    /// <summary>Confere a senha mestra sem falar com o servidor (para ações sensíveis, como exportar).</summary>
+    public async Task<bool> VerifyPasswordAsync(string password)
+    {
+        using var keys = await Task.Run(() => KeyDerivation.Derive(password, _kdf));
+        return CryptographicOperations.FixedTimeEquals(keys.AuthKey, _keys.AuthKey);
+    }
+
     /// <summary>
     /// Troca a senha mestra: deriva chaves novas (com salt novo), recifra o cofre e envia tudo de uma vez.
     /// Os outros aparelhos são desconectados e entram com a senha nova.
@@ -115,11 +122,8 @@ public sealed class VaultSession : IDisposable
     /// <returns>false se a senha atual está errada.</returns>
     public async Task<bool> ChangePasswordAsync(string currentPassword, string newPassword)
     {
-        using (var current = await Task.Run(() => KeyDerivation.Derive(currentPassword, _kdf)))
-        {
-            if (!CryptographicOperations.FixedTimeEquals(current.AuthKey, _keys.AuthKey))
-                return false;
-        }
+        if (!await VerifyPasswordAsync(currentPassword))
+            return false;
 
         var newKdf = KdfParams.CreateDefault();
         var newKeys = await Task.Run(() => KeyDerivation.Derive(newPassword, newKdf));

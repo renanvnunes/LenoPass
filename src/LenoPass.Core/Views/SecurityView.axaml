@@ -146,6 +146,36 @@
         </StackPanel>
       </Border>
 
+      <!-- Exportar e importar -->
+      <Border Classes="card" Padding="20">
+        <StackPanel Spacing="12">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Exportar e importar" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Classes="muted" FontSize="13" TextWrapping="Wrap"
+                       Text="Importa CSV do Chrome, Bitwarden, 1Password, KeePassXC ou de outro LenoPass; itens repetidos são ignorados. A exportação gera um CSV sem criptografia: guarde em local seguro e apague quando não precisar mais." />
+          </StackPanel>
+          <Button Name="ImportButton" HorizontalAlignment="Left" Click="OnImport">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <views:Icon Data="{StaticResource IconUpload}" Size="16" />
+              <TextBlock Text="Importar CSV" />
+            </StackPanel>
+          </Button>
+          <StackPanel>
+            <TextBlock Classes="label" Text="Senha mestra (para exportar)" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Name="ExportPasswordBox" PasswordChar="•" MinHeight="40" />
+              <Button Grid.Column="1" Name="ExportButton" Margin="12,0,0,0" VerticalAlignment="Center" Click="OnExport">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <views:Icon Data="{StaticResource IconDownload}" Size="16" />
+                  <TextBlock Text="Exportar CSV" />
+                </StackPanel>
+              </Button>
+            </Grid>
+          </StackPanel>
+          <TextBlock Name="TransferMessage" Classes="muted" TextWrapping="Wrap" IsVisible="False" />
+        </StackPanel>
+      </Border>
+
       <!-- Aplicativo (só no desktop: versão e atualizações) -->
       <Border Name="AppCard" Classes="card" Padding="20">
         <StackPanel Spacing="12">

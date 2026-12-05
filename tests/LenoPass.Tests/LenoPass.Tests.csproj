@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LenoPass.Shared\LenoPass.Shared.csproj" />
+    <ProjectReference Include="..\..\src\LenoPass.Core\LenoPass.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>

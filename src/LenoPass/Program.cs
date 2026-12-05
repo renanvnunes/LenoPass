@@ -25,6 +25,10 @@ internal static class Program
             try { Prctl(PR_SET_DUMPABLE, 0, 0, 0, 0); } catch { /* segue */ }
         }
 
+        // Já aberto (talvez escondido na bandeja): só pede para mostrar a janela
+        if (LenoPass.Services.SingleInstance.TrySendToRunningInstance("show"))
+            return 0;
+
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

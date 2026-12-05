@@ -27,6 +27,12 @@ public partial class MainView : UserControl
         }
     }
 
+    /// <summary>Bloqueia o cofre, se estiver aberto (menu da bandeja).</summary>
+    public void LockVault()
+    {
+        if (Host.Content is VaultView vault) vault.Lock();
+    }
+
     private void ShowLogin()
     {
         var login = new LoginView(_settings);

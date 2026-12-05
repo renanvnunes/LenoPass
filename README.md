@@ -33,6 +33,8 @@ packaging/build-deb.sh                                              # Linux → 
 powershell -ExecutionPolicy Bypass -File packaging/build-windows.ps1 -Installer   # Windows → dist/LenoPass_<versão>_win-x64-setup.exe
 ```
 
+**Atualização automática:** o app instalado busca uma versão nova uma vez por dia e mostra uma faixa com o botão **Atualizar**. No Windows ele baixa o instalador, fecha e abre sozinho. No Linux baixa o `.deb` e pede a senha do sistema para instalar. Antes de instalar, o arquivo é conferido contra o `SHA256SUMS` do release. A busca automática pode ser desligada em Segurança → Aplicativo.
+
 **Novo release:** aumente a `<Version>` em `src/LenoPass/LenoPass.csproj` e faça push (ou merge) na `main`. O GitHub Actions compila os dois pacotes e publica o release `v<versão>` sozinho. Push sem mudar a versão só compila.
 
 ## Desenvolvimento

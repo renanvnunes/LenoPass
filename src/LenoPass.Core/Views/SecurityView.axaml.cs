@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using LenoPass.Api;
 using LenoPass.Services;
 
@@ -18,6 +19,9 @@ public partial class SecurityView : UserControl
     private string[] _recoveryCodes = [];
 
     public event Action? SessionExpired;
+
+    /// <summary>O cofre mudou por aqui (importação): a lista precisa ser atualizada.</summary>
+    public event Action? VaultChanged;
 
     public SecurityView(VaultSession session, AppSettings settings)
     {
@@ -218,6 +222,161 @@ public partial class SecurityView : UserControl
         {
             Show(PasswordMessage, "Senha atual incorreta.", error: true);
         }
+    }
+
+    // ───────────── Exportar e importar ─────────────
+
+    private const long MaxImportBytes = 20 * 1024 * 1024;
+    private static readonly FilePickerFileType CsvType = new("CSV") { Patterns = ["*.csv"], MimeTypes = ["text/csv"] };
+
+    private async void OnExport(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanSave: true } storage) return;
+        if (string.IsNullOrEmpty(ExportPasswordBox.Text))
+        {
+            Show(TransferMessage, "Digite a senha mestra para exportar.", error: true);
+            ExportPasswordBox.Focus();
+            return;
+        }
+
+        ExportButton.IsEnabled = false;
+        try
+        {
+            Show(TransferMessage, "Conferindo a senha…");
+            if (!await _session.VerifyPasswordAsync(ExportPasswordBox.Text))
+            {
+                Show(TransferMessage, "Senha mestra incorreta.", error: true);
+                return;
+            }
+            ExportPasswordBox.Text = "";
+
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Exportar senhas",
+                SuggestedFileName = $"lenopass-{DateTime.Now:yyyy-MM-dd}.csv",
+                DefaultExtension = "csv",
+                FileTypeChoices = [CsvType],
+                ShowOverwritePrompt = true,
+            });
+            if (file is null)
+            {
+                TransferMessage.IsVisible = false;
+                return;
+            }
+
+            await using (var stream = await file.OpenWriteAsync())
+            {
+                if (stream.CanSeek) stream.SetLength(0);
+                await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
+                await writer.WriteAsync(VaultCsv.Export(_session.Data.Entries));
+            }
+            // Só o dono lê o arquivo (no Linux)
+            if (!OperatingSystem.IsWindows() && file.TryGetLocalPath() is { } path)
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+
+            var count = _session.Data.Entries.Count;
+            Show(TransferMessage, $"{count} {(count == 1 ? "item exportado" : "itens exportados")} para {file.Name}. O arquivo não é criptografado: apague quando não precisar mais.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Show(TransferMessage, $"Não foi possível gravar o arquivo: {ex.Message}", error: true);
+        }
+        finally
+        {
+            ExportButton.IsEnabled = true;
+        }
+    }
+
+    private async void OnImport(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage) return;
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Importar senhas",
+            AllowMultiple = false,
+            FileTypeFilter = [CsvType, FilePickerFileTypes.All],
+        });
+        if (files.Count == 0) return;
+
+        ImportButton.IsEnabled = false;
+        try
+        {
+            string text;
+            await using (var stream = await files[0].OpenReadAsync())
+            {
+                if (stream.CanSeek && stream.Length > MaxImportBytes)
+                {
+                    Show(TransferMessage, "Arquivo grande demais (máximo 20 MB).", error: true);
+                    return;
+                }
+                using var reader = new StreamReader(stream); // detecta UTF-8 com ou sem BOM
+                text = await reader.ReadToEndAsync();
+            }
+
+            var import = VaultCsv.Import(text);
+            Show(TransferMessage, "Importando…");
+            var added = 0;
+            var saved = await Call(async () =>
+            {
+                try
+                {
+                    added = await MergeAndSave(import.Entries);
+                }
+                catch (ApiException ex) when (ex.Code == ApiErrors.Conflict)
+                {
+                    // Outro aparelho salvou antes: pega a versão atual e mescla de novo
+                    await _session.ReloadAsync();
+                    VaultChanged?.Invoke();
+                    added = await MergeAndSave(import.Entries);
+                }
+            }, TransferMessage);
+            if (!saved) return;
+
+            if (added == 0)
+            {
+                Show(TransferMessage, import.Entries.Count == 0
+                    ? "Nenhum login encontrado no arquivo."
+                    : "Todos os itens do arquivo já estão no cofre.");
+                return;
+            }
+            var repeated = import.Entries.Count - added;
+            VaultChanged?.Invoke();
+            var msg = added == 1 ? "1 item importado" : $"{added} itens importados";
+            if (repeated > 0) msg += $", {repeated} já existia{(repeated == 1 ? "" : "m")}";
+            if (import.Skipped > 0) msg += $", {import.Skipped} sem usuário e senha ignorado{(import.Skipped == 1 ? "" : "s")}";
+            Show(TransferMessage, msg + ".");
+        }
+        catch (FormatException ex)
+        {
+            Show(TransferMessage, ex.Message, error: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Show(TransferMessage, $"Não foi possível ler o arquivo: {ex.Message}", error: true);
+        }
+        finally
+        {
+            ImportButton.IsEnabled = true;
+        }
+    }
+
+    /// <returns>Quantos itens eram novos. Se o servidor recusar, o cofre local volta ao que era.</returns>
+    private async Task<int> MergeAndSave(List<Models.VaultEntry> incoming)
+    {
+        var seen = _session.Data.Entries.Select(VaultCsv.LoginKey).ToHashSet();
+        var fresh = incoming.Where(n => seen.Add(VaultCsv.LoginKey(n))).ToList(); // também tira repetidos do próprio arquivo
+        if (fresh.Count == 0) return 0;
+        _session.Data.Entries.AddRange(fresh);
+        try
+        {
+            await _session.SaveAsync();
+        }
+        catch
+        {
+            foreach (var entry in fresh) _session.Data.Entries.Remove(entry);
+            throw;
+        }
+        return fresh.Count;
     }
 
     // ───────────── Aparelhos ─────────────

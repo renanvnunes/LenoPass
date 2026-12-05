@@ -62,6 +62,15 @@ public partial class EntriesView : UserControl
         }
     }
 
+    /// <summary>O cofre mudou fora desta página (importação).</summary>
+    public void Reload()
+    {
+        // Se o cofre foi recarregado, a entrada aberta é de uma cópia antiga: fecha para não duplicar ao salvar
+        if (_editing is not null && DeleteButton.IsVisible && !_session.Data.Entries.Contains(_editing))
+            CloseEditor();
+        RefreshList();
+    }
+
     public void FocusSearch()
     {
         if (_narrow && _editing is not null) CloseEditor(); // na tela estreita, a busca fica na lista
