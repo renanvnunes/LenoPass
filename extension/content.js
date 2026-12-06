@@ -79,6 +79,11 @@
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { menu.move(e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); }
     else if (e.key === 'Enter' && menu.active >= 0) { menu.pick(); e.preventDefault(); e.stopPropagation(); }
   }, true);
+  document.addEventListener('input', e => {
+    if (!e.isTrusted || !isLoginField(e.target)) return;
+    if (menu?.input === e.target) menu.filter(e.target.value);
+    else openMenu(e.target);
+  }, true);
   document.addEventListener('mousedown', e => { if (menu && e.target !== menu.host && e.target !== menu.input) closeMenu(); }, true);
   window.addEventListener('resize', () => menu?.place());
   window.addEventListener('scroll', () => menu?.place(), true);
@@ -88,11 +93,14 @@
     menu = null;
   }
 
+  let opening = null;
   async function openMenu(input) {
-    if (menu?.input === input) return;
+    if (menu?.input === input || opening === input) return;
     closeMenu();
+    opening = input;
     const data = await getSuggestions();
-    if (!data || (!data.locked && !data.logins?.length) || document.activeElement !== input) return;
+    opening = null;
+    if (menu || !data || (!data.locked && !data.logins?.length) || document.activeElement !== input) return;
 
     const host = document.createElement('lenopass-menu');
     const root = host.attachShadow({ mode: 'closed' });
@@ -122,9 +130,10 @@
     const logo = chrome.runtime.getURL('icons/32.png');
     const items = [];
 
-    const row = (avatar, title, subtitle, onPick) => {
+    const row = (avatar, title, subtitle, onPick, searchable = true) => {
       const item = document.createElement('div');
       item.className = 'item';
+      if (searchable) item.dataset.search = `${title} ${subtitle}`.toLowerCase();
       const info = document.createElement('div');
       info.className = 'info';
       const b = document.createElement('b');
@@ -162,7 +171,7 @@
         send({ type: 'show' });
         suggestions = null; // depois de desbloquear, pergunta de novo
         closeMenu();
-      });
+      }, false);
     } else {
       for (const login of data.logins) {
         row(avatarFor(login), login.title, login.username || 'sem usuário', async () => {
@@ -180,8 +189,17 @@
     box.append(footer);
 
     const rows = [...box.querySelectorAll('.item')];
+    const visibleRows = () => rows.filter(r => r.style.display !== 'none');
     menu = {
       host, input, active: -1,
+      filter(text) {
+        const q = text.trim().toLowerCase();
+        for (const r of rows) r.style.display = !q || !r.dataset.search || r.dataset.search.includes(q) ? '' : 'none';
+        this.active = -1;
+        rows.forEach(r => r.classList.remove('active'));
+        box.style.display = visibleRows().length ? '' : 'none'; // nada combina: esconde, mas volta se apagar
+        this.place();
+      },
       place() {
         const r = input.getBoundingClientRect();
         if (!r.width) return closeMenu();
@@ -191,13 +209,17 @@
         box.style.top = `${below ? r.bottom + 6 : Math.max(8, r.top - 6 - box.offsetHeight)}px`;
       },
       move(step) {
-        this.active = (this.active + step + rows.length) % rows.length;
+        const shown = visibleRows();
+        if (!shown.length) return;
+        const current = shown.indexOf(rows[this.active]);
+        this.active = rows.indexOf(shown[(current + step + shown.length) % shown.length]);
         rows.forEach((el, i) => el.classList.toggle('active', i === this.active));
       },
       pick() { items[this.active]?.(); },
     };
     document.documentElement.append(host);
-    menu.place();
+    if (input.type !== 'password' && input.value) menu.filter(input.value);
+    else menu.place();
   }
 
   // Preenche o login a partir do campo focado (usuário perto da senha, ou só o usuário na etapa 1)
