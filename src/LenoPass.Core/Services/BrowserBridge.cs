@@ -22,14 +22,17 @@ public sealed class BrowserBridge : IDisposable
     private readonly Func<VaultSession?> _session;
     private readonly Func<string, string, Task<bool>> _confirmPairing;
     private readonly Action _show;
+    private readonly Action _vaultChanged;
     private readonly Socket _server;
     private readonly CancellationTokenSource _cts = new();
     private bool _pairing;
 
     /// <param name="confirmPairing">Pergunta ao usuário (navegador, código) e devolve se ele permitiu.</param>
+    /// <param name="vaultChanged">Um login foi salvo pela extensão: a lista do app precisa ser atualizada.</param>
     public BrowserBridge(AppSettings settings, Func<VaultSession?> session,
-        Func<string, string, Task<bool>> confirmPairing, Action show)
+        Func<string, string, Task<bool>> confirmPairing, Action show, Action vaultChanged)
     {
+        _vaultChanged = vaultChanged;
         _settings = settings;
         _session = session;
         _confirmPairing = confirmPairing;
@@ -135,9 +138,86 @@ public sealed class BrowserBridge : IDisposable
                         Password = entry.Password,
                         Match = SiteMatch.Matches(entry.Url, request.Url),
                     };
+            case "check":
+                var (status, existing) = Classify(session, request.Url, request.Username ?? "", request.Password ?? "");
+                return new BrowserResponse { Status = status, Id = existing?.Id };
+            case "save":
+                return await SaveAsync(session, request);
             default:
                 return new BrowserResponse { Error = "bad_request" };
         }
+    }
+
+    /// <summary>O login enviado é novo, troca a senha de um que já existe ou é igual ao do cofre?</summary>
+    private static (string Status, Models.VaultEntry? Entry) Classify(VaultSession session, string? url, string username, string password)
+    {
+        var site = session.Data.Entries.Where(e => SiteMatch.Matches(e.Url, url)).ToList();
+        if (site.Any(e => e.Password == password && (username == "" || SameUser(e.Username, username))))
+            return ("same", null);
+        var entry = username == "" ? null : site.FirstOrDefault(e => SameUser(e.Username, username));
+        return entry is null ? ("new", null) : ("update", entry);
+    }
+
+    private static bool SameUser(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    private async Task<BrowserResponse> SaveAsync(VaultSession session, BrowserRequest request)
+    {
+        var host = FaviconService.HostOf(request.Url);
+        if (host is null || string.IsNullOrEmpty(request.Password))
+            return new BrowserResponse { Error = "bad_request" };
+        var username = request.Username?.Trim() ?? "";
+
+        // Aplica de novo se o cofre for recarregado (outro aparelho salvou antes)
+        Action undo = () => { };
+        void Apply()
+        {
+            var (_, existing) = Classify(session, request.Url, username, request.Password);
+            existing ??= request.Id is null ? null
+                : session.Data.Entries.FirstOrDefault(e => e.Id == request.Id && SiteMatch.Matches(e.Url, request.Url));
+            if (existing is not null)
+            {
+                var (oldPassword, oldUpdated) = (existing.Password, existing.Updated);
+                existing.Password = request.Password;
+                existing.Updated = DateTimeOffset.UtcNow;
+                undo = () => (existing.Password, existing.Updated) = (oldPassword, oldUpdated);
+            }
+            else
+            {
+                var entry = new Models.VaultEntry
+                {
+                    Title = host.StartsWith("www.", StringComparison.Ordinal) ? host[4..] : host,
+                    Url = $"https://{host}",
+                    Username = username,
+                    Password = request.Password,
+                };
+                session.Data.Entries.Add(entry);
+                undo = () => session.Data.Entries.Remove(entry);
+            }
+        }
+
+        try
+        {
+            Apply();
+            try
+            {
+                await session.SaveAsync();
+            }
+            catch (ApiException e) when (e.Code == LenoPass.Api.ApiErrors.Conflict)
+            {
+                await session.ReloadAsync();
+                Apply();
+                await session.SaveAsync();
+            }
+        }
+        catch (Exception e)
+        {
+            undo(); // não foi para o servidor: o app não mostra o que não está salvo
+            Console.Error.WriteLine($"[LenoPass] extensão: não salvou: {e.Message}");
+            return new BrowserResponse { Error = "save_failed" };
+        }
+
+        _vaultChanged();
+        return new BrowserResponse { Status = "saved" };
     }
 
     private static List<BrowserLogin> FindLogins(VaultSession session, string? url, string? query)

@@ -77,6 +77,7 @@ public partial class EntriesView : UserControl
         if (_editing is not null && DeleteButton.IsVisible && !_session.Data.Entries.Contains(_editing))
             CloseEditor();
         RefreshList();
+        FillIcons(); // entrada nova vinda da importação ou da extensão
     }
 
     public void FocusSearch()

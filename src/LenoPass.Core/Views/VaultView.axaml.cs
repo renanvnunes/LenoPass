@@ -20,6 +20,9 @@ public partial class VaultView : UserControl
 
     public event Action? Locked;
 
+    /// <summary>Atualiza a lista depois de uma mudança feita fora daqui (extensão do navegador).</summary>
+    public void Reload() => _entries.Reload();
+
     public VaultView(VaultSession session, AppSettings settings)
     {
         _session = session;

@@ -4,7 +4,7 @@ namespace LenoPass.Services;
 
 /// <summary>
 /// Mensagens entre a extensão do navegador e o app (via NativeHost). Uma linha JSON por pedido e por resposta.
-/// Tipos: status, pair, show, logins, get.
+/// Tipos: status, pair, show, logins, get, check (o login enviado já está no cofre?) e save (salva ou atualiza).
 /// </summary>
 public sealed class BrowserRequest
 {
@@ -21,16 +21,21 @@ public sealed class BrowserRequest
     public string? Code { get; set; }
     /// <summary>Navegador que está pareando, só para exibir (pair).</summary>
     public string? Browser { get; set; }
+    /// <summary>Login enviado num formulário (check e save).</summary>
+    public string? Username { get; set; }
+    public string? Password { get; set; }
 }
 
 public sealed class BrowserResponse
 {
     /// <summary>not_paired, locked, denied, busy, not_found, not_running, bad_request.</summary>
     public string? Error { get; set; }
-    /// <summary>unlocked ou locked (status); ok (show).</summary>
+    /// <summary>unlocked ou locked (status); ok (show); new, update ou same (check); saved (save).</summary>
     public string? Status { get; set; }
     public string? Key { get; set; }
     public string? Email { get; set; }
+    /// <summary>Entrada a atualizar (check com status update).</summary>
+    public string? Id { get; set; }
     public List<BrowserLogin>? Logins { get; set; }
     public string? Username { get; set; }
     public string? Password { get; set; }

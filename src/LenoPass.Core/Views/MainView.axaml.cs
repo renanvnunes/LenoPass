@@ -34,6 +34,12 @@ public partial class MainView : UserControl
         }
     }
 
+    /// <summary>O cofre mudou fora das telas (extensão do navegador salvou um login).</summary>
+    public void RefreshVault()
+    {
+        if (Host.Content is VaultView vault) vault.Reload();
+    }
+
     /// <summary>Bloqueia o cofre, se estiver aberto (menu da bandeja).</summary>
     public void LockVault()
     {

@@ -52,7 +52,8 @@ public partial class App : Application
                         ShowMainWindow();
                         return await main.ConfirmBrowserAsync(browser, code);
                     },
-                    ShowMainWindow);
+                    ShowMainWindow,
+                    main.RefreshVault);
             }
             catch (Exception ex) { Console.Error.WriteLine($"[LenoPass] extensão do navegador indisponível: {ex.Message}"); }
         }

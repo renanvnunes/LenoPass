@@ -47,6 +47,8 @@ Preenche logins no Chrome, Edge e Brave usando o app desktop: a extensão não g
 3. No navegador, abra `chrome://extensions`, ligue o **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
 4. Clique no ícone do LenoPass (ou `Ctrl+Shift+L`) → **Conectar** e confirme no app se o código for o mesmo.
 
+No dia a dia: ao focar o campo de login, a lista do LenoPass aparece embaixo dele; depois de entrar num site com uma senha nova ou trocada, a extensão pergunta se quer salvar/atualizar no cofre. Para não ter dois avisos, desligue o gerenciador do navegador em `chrome://password-manager/settings` (**Oferecer para salvar senhas** e **Login automático**).
+
 Segurança: só a extensão do LenoPass (ID fixo `lgkpjgjlgbjikcgoiakknbpljhnllpnf`) pode abrir o host; cada navegador precisa ser pareado no app, que guarda só o hash da chave (Segurança → Extensão do navegador → Desconectar todas). A extensão só age na aba quando você abre o popup ou usa o atalho, e só preenche logins do mesmo site (`github.com.golpe.io` não recebe o login do `github.com`); de outros sites dá só para copiar.
 
 ## Desenvolvimento

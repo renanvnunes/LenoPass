@@ -13,6 +13,9 @@ public class SiteMatchTests
     [InlineData("https://itau.com.br", "https://bb.com.br", false)]
     [InlineData("https://bb.com.br", "https://com.br", false)]
     [InlineData("https://exemplo.co.uk", "https://outro.co.uk", false)]
+    [InlineData("https://comercial-dozzle.ojusf.easypanel.host", "https://monitoring-dozzle.xddvem.easypanel.host", false)]
+    [InlineData("https://meu-app.vercel.app/login", "https://meu-app.vercel.app/", true)]
+    [InlineData("https://meu-app.vercel.app", "https://outro-app.vercel.app", false)]
     [InlineData("", "https://github.com", false)]
     [InlineData("https://github.com", "chrome://extensions", false)]
     public void Matches(string entry, string page, bool expected) =>
